@@ -1,0 +1,74 @@
+plugins {
+	alias(libs.plugins.loom)
+	alias(libs.plugins.spotless)
+	id 'checkstyle'
+}
+
+// version.txt is bumped by release-please; the Minecraft version is appended for players.
+version = "${file('version.txt').text.trim()}+${libs.versions.minecraft.get()}"
+group = project.maven_group
+
+base {
+	archivesName = project.archives_base_name
+}
+
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+	minecraft libs.minecraft
+	implementation libs.fabric.loader
+	implementation libs.fabric.api
+
+	testImplementation platform(libs.junit.bom)
+	testImplementation libs.junit.jupiter
+	testRuntimeOnly libs.junit.platform.launcher
+}
+
+java {
+	withSourcesJar()
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.release = 25
+	options.encoding = 'UTF-8'
+}
+
+processResources {
+	def props = [
+		version          : project.version,
+		minecraft_version: libs.versions.minecraft.get(),
+		loader_version   : libs.versions.fabric.loader.get(),
+	]
+	inputs.properties props
+	filesMatching('fabric.mod.json') {
+		expand props
+	}
+}
+
+jar {
+	def projectName = project.name
+	inputs.property 'projectName', projectName
+	from('LICENSE') {
+		rename { "${it}_${projectName}" }
+	}
+}
+
+test {
+	useJUnitPlatform()
+}
+
+spotless {
+	java {
+		target 'src/*/java/**/*.java'
+		googleJavaFormat(libs.versions.google.java.format.get())
+	}
+}
+
+checkstyle {
+	toolVersion = libs.versions.checkstyle.get()
+	maxWarnings = 0
+}
