@@ -69,14 +69,11 @@ final class ApiService {
             BetterTogetherApi::registrations,
             list ->
                 client.setScreen(
-                    BetterTogetherScreen.create(
-                        client.screen, config, this, RegistrationForm.from(list))))
+                    BetterTogetherScreen.create(null, config, this, RegistrationForm.from(list))))
         .exceptionally(
             e -> {
               client.execute(
-                  () ->
-                      client.setScreen(
-                          BetterTogetherScreen.create(client.screen, config, this, null)));
+                  () -> client.setScreen(BetterTogetherScreen.create(null, config, this, null)));
               return null;
             });
   }
