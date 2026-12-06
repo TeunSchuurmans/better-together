@@ -1,0 +1,40 @@
+Players (1)
+Info
+Area: Mineshaft
+ Server: mini25G
+ Gems: 0
+ Scrap: 0
+
+Profile: Pineapple
+ SB Level: [392] 58/100 XP
+ Bank: 2.7k
+ Interest: 17 Hours (70)
+
+Pet:
+ [Lvl 100] Glacite Golem
+ MAX LEVEL
+Info
+Stats:
+ Mining Speed: 6565
+ Pristine: 14
+ Cold Resistance: 56
+
+Commissions:
+ Tungsten Collector: 0.7%
+ Umber Collector: 0.8%
+
+Pickaxe Ability:
+ Pickobulus: Available
+Info
+Powders:
+ Mithril: 4,154,033
+ Gemstone: 14,866,985
+ Glacite: 39,608
+
+Frozen Corpses:
+ Umber: NOT LOOTED
+ Tungsten: NOT LOOTED
+
+Bestiary:
+ Glacite Bowman 15: MAX
+ Glacite Caver 15: MAX

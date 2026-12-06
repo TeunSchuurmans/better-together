@@ -18,16 +18,14 @@ Better Together connects players who want a shaft with players who find one:
 ## What works today
 
 - **Shaft detection.** Inside a Glacite Mineshaft, a small line on the left of the screen shows the
-  shaft type and its category, for example `Onyx 1 · gem/ore`, plus the frozen corpses seen so
-  far, for example `Corpses: Lapis 2 · Tungsten 1`. The mod reads this from the scoreboard and the
-  corpses' armour; it sends nothing.
+  shaft type and its category, for example `Onyx 1 · gem/ore`, plus the frozen corpses in the
+  shaft, for example `Corpses: Lapis 2 · Tungsten 1`. The mod reads this from the scoreboard and the
+  tab list's Frozen Corpses section; it sends nothing.
 - `/bettertogether hud off` and `/bettertogether hud on` hide or show that line, and
   `/bettertogether hud move <x> <y>` moves it (GUI pixels from the top-left corner). The settings
   are saved in `config/bettertogether.json`.
-- Corpses are counted once the game has loaded them, which only happens near the player, so the
-  count grows as you walk through the shaft.
-- `/bettertogether dump` prints what the mod reads (scoreboard lines, detected shaft, nearby corpse
-  helmets) to your own chat, so you can report a shaft it gets wrong. It sends nothing to Hypixel.
+- `/bettertogether dump` prints what the mod reads (scoreboard lines, detected shaft and corpses)
+  to your own chat, so you can report a shaft it gets wrong. It sends nothing to Hypixel.
 
 ## Fair play
 

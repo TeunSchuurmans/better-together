@@ -30,9 +30,7 @@ final class BetterTogetherCommands {
                           DumpReport.lines(
                                   SidebarReader.read(client),
                                   detector.tracker().current(),
-                                  detector.corpses(),
-                                  CorpseScanner.armourStandCount(client),
-                                  CorpseScanner.nearbyHelmets(client))
+                                  TabListReader.read(client))
                               .forEach(
                                   line ->
                                       context.getSource().sendFeedback(Component.literal(line)));

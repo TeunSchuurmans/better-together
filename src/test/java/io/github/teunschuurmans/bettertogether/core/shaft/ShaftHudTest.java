@@ -4,12 +4,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
 /** US-03 and US-24: what the HUD shows. */
 class ShaftHudTest {
-  private final CorpseCounter corpses = new CorpseCounter();
+  private final List<Corpse> corpses = List.of();
 
   @Test
   void showsNothingOutsideShaft() {
@@ -28,10 +27,10 @@ class ShaftHudTest {
   }
 
   @Test
-  void addsCorpseLineOnceCorpsesAreSeen() {
-    corpses.record(UUID.randomUUID(), CorpseType.LAPIS);
+  void addsCorpseLineWhenShaftHasCorpses() {
     assertEquals(
         List.of("Onyx 1 · gem/ore", "Corpses: Lapis 1"),
-        ShaftHud.lines(Optional.of(ShaftType.ONYX_1), corpses));
+        ShaftHud.lines(
+            Optional.of(ShaftType.ONYX_1), List.of(new Corpse(CorpseType.LAPIS, false))));
   }
 }
