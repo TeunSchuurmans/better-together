@@ -52,12 +52,21 @@ public enum ShaftType {
   private final String suffix;
   private final String family;
   private final String displayName;
+  private final ShaftCategory category;
 
   ShaftType(String prefix, String suffix, String family, String displayName) {
     this.prefix = prefix;
     this.suffix = suffix;
     this.family = family;
     this.displayName = displayName;
+    // Littlefoot's Den has no agreed category yet (open question Q10); gem/ore is the default.
+    if (prefix.equals("FAIR")) {
+      this.category = ShaftCategory.VANGUARD;
+    } else if (suffix.equals("C")) {
+      this.category = ShaftCategory.CRYSTAL;
+    } else {
+      this.category = ShaftCategory.GEMSTONE_ORE;
+    }
   }
 
   /** The code without separator, for example {@code JASPC}. */
@@ -73,6 +82,11 @@ public enum ShaftType {
   /** The name shown to the player, for example {@code Jasper Crystal}. */
   public String displayName() {
     return displayName;
+  }
+
+  /** The category that decides the invite rules for this shaft. */
+  public ShaftCategory category() {
+    return category;
   }
 
   /**
