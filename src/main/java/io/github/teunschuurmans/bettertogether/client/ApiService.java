@@ -146,7 +146,7 @@ final class ApiService {
     client.execute(
         () -> {
           if (client.player != null) {
-            client.gui.getChat().addMessage(message);
+            client.player.displayClientMessage(message, false);
           }
         });
   }
