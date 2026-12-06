@@ -26,6 +26,10 @@ public final class ClientSetup {
         VanillaHudElements.CHAT,
         Identifier.fromNamespaceAndPath(BetterTogetherClient.MOD_ID, "shaft"),
         hud::extract);
+    HudElementRegistry.attachElementBefore(
+        VanillaHudElements.CHAT,
+        Identifier.fromNamespaceAndPath(BetterTogetherClient.MOD_ID, "status"),
+        new StatusHudElement(api, config)::extract);
     ClientCommandRegistrationCallback.EVENT.register(
         (dispatcher, buildContext) ->
             BetterTogetherCommands.register(dispatcher, detector, config, api));
