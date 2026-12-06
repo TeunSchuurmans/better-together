@@ -76,8 +76,8 @@ public enum ShaftType {
   }
 
   /**
-   * Finds the variant for a scoreboard code such as {@code TOPA1} or {@code TOPA_1}, ignoring
-   * case and surrounding whitespace.
+   * Finds the variant for a scoreboard code such as {@code TOPA1} or {@code TOPA_1}, ignoring case
+   * and surrounding whitespace.
    */
   public static Optional<ShaftType> fromCode(String code) {
     Objects.requireNonNull(code, "code");
