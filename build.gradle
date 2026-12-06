@@ -14,12 +14,18 @@ base {
 
 repositories {
 	mavenCentral()
+	maven {
+		name = 'Xander (YACL)'
+		url = 'https://maven.isxander.dev/releases'
+		content { includeGroup 'dev.isxander' }
+	}
 }
 
 dependencies {
 	minecraft libs.minecraft
 	implementation libs.fabric.loader
 	implementation libs.fabric.api
+	implementation libs.yacl
 
 	testImplementation platform(libs.junit.bom)
 	testImplementation libs.junit.jupiter

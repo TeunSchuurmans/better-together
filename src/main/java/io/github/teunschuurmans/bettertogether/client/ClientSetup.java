@@ -19,8 +19,10 @@ public final class ClientSetup {
     ShaftDetector detector = new ShaftDetector();
     ShaftHudElement hud = new ShaftHudElement(detector, config);
     ApiService api = new ApiService(Minecraft.getInstance(), config);
+    OpenScreenKey openKey = new OpenScreenKey(api);
 
     ClientTickEvents.END_CLIENT_TICK.register(detector::onEndTick);
+    ClientTickEvents.END_CLIENT_TICK.register(openKey::onEndTick);
     ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> api.onJoinServer());
     HudElementRegistry.attachElementBefore(
         VanillaHudElements.CHAT,
