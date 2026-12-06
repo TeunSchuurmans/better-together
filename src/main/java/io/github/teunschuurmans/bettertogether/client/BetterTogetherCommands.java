@@ -11,7 +11,8 @@ import net.minecraft.network.chat.Component;
 
 /**
  * Client-side {@code /bettertogether} commands. They run on the player's own client and print to
- * their own chat only; nothing is sent to the server.
+ * their own chat only; nothing is sent to the Minecraft server. {@code login} talks to the Better
+ * Together API.
  */
 final class BetterTogetherCommands {
   private BetterTogetherCommands() {}
@@ -19,9 +20,34 @@ final class BetterTogetherCommands {
   static void register(
       CommandDispatcher<FabricClientCommandSource> dispatcher,
       ShaftDetector detector,
-      ModConfig config) {
+      ModConfig config,
+      ApiService api) {
     dispatcher.register(
         ClientCommands.literal(BetterTogetherClient.MOD_ID)
+            .then(
+                ClientCommands.literal("login")
+                    .executes(
+                        context -> {
+                          context
+                              .getSource()
+                              .sendFeedback(Component.literal("Logging in to Better Together..."));
+                          api.submit(
+                              a -> a.login(),
+                              player ->
+                                  api.tell(
+                                      Component.literal(
+                                          "Logged in to Better Together as " + player.name())));
+                          return 1;
+                        }))
+            .then(
+                ClientCommands.literal("status")
+                    .executes(
+                        context -> {
+                          context
+                              .getSource()
+                              .sendFeedback(Component.literal(statusLine(api, config)));
+                          return 1;
+                        }))
             .then(
                 ClientCommands.literal("dump")
                     .executes(
@@ -59,6 +85,20 @@ final class BetterTogetherCommands {
                     .then(
                         ClientCommands.literal("off")
                             .executes(context -> setHud(context.getSource(), config, false)))));
+  }
+
+  static String statusLine(ApiService api, ModConfig config) {
+    var player = api.api().player();
+    String who = player == null ? "not logged in" : "logged in as " + player.name();
+    String message = api.status().message();
+    return "Better Together: "
+        + api.status().state().name().toLowerCase(java.util.Locale.ROOT).replace('_', ' ')
+        + ", "
+        + who
+        + " ("
+        + config.serverUrl
+        + ")"
+        + (message.isEmpty() ? "" : ". " + message);
   }
 
   private static int moveHud(FabricClientCommandSource source, ModConfig config, int x, int y) {

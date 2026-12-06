@@ -1,0 +1,11 @@
+{
+  "registrations": [
+    { "category": "VANGUARD", "shaftTypes": ["VANGUARD"] },
+    { "category": "CRYSTAL", "shaftTypes": ["RUBY_CRYSTAL", "ONYX_CRYSTAL"] },
+    {
+      "category": "GEMSTONE_ORE",
+      "shaftTypes": ["ONYX_1", "ONYX_2"],
+      "minCorpses": { "LAPIS": 1, "TUNGSTEN": 1 }
+    }
+  ]
+}

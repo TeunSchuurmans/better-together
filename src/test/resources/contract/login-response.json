@@ -1,0 +1,5 @@
+{
+  "token": "example-token-not-real",
+  "expiresAt": "2026-12-07T21:30:05Z",
+  "player": { "uuid": "00000000-0000-4000-8000-000000000001", "name": "ExamplePlayer" }
+}
