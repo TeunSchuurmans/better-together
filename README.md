@@ -15,6 +15,17 @@ Better Together connects players who want a shaft with players who find one:
    signed-up players.
 3. Players who invite others earn priority to be invited themselves.
 
+## What works today
+
+- **Shaft detection.** Inside a Glacite Mineshaft, a small line in the top-left corner shows the
+  shaft type and its category, for example `Onyx 1 · gem/ore`, plus the frozen corpses seen so
+  far, for example `Corpses: Lapis 2 · Tungsten 1`. The mod reads this from the scoreboard and the
+  corpses' armour; it sends nothing.
+- `/bettertogether hud off` and `/bettertogether hud on` hide or show that line. The setting is
+  saved in `config/bettertogether.json`.
+- `/bettertogether dump` prints what the mod reads (scoreboard lines, detected shaft, nearby corpse
+  helmets) to your own chat, so you can report a shaft it gets wrong. It sends nothing to Hypixel.
+
 ## Fair play
 
 - **You stay in control.** The mod never sends chat messages or commands for you. Invites are
