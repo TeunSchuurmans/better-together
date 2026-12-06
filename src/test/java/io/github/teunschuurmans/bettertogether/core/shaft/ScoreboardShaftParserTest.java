@@ -35,6 +35,11 @@ class ScoreboardShaftParserTest {
         ScoreboardShaftParser.findCode(List.of("§7 12/06/2026 §8m119AB §8JASP_C ")));
   }
 
+  @Test
+  void findsNothingInDwarvenMinesSample() throws IOException {
+    assertTrue(ScoreboardShaftParser.findCode(fixture("dwarven-mines.txt")).isEmpty());
+  }
+
   @ParameterizedTest
   @ValueSource(strings = {"12/06/2026 m119AB", "12/06/26 m119AB", "Purse: 15,904,664", ""})
   void findsNothingOutsideShaft(String line) {
