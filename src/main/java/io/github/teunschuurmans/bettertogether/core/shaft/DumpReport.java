@@ -26,6 +26,7 @@ public final class DumpReport {
       List<String> sidebarLines,
       Optional<ShaftType> current,
       CorpseCounter corpses,
+      int armourStandsLoaded,
       List<Helmet> nearbyHelmets) {
     Objects.requireNonNull(sidebarLines, "sidebarLines");
     Objects.requireNonNull(current, "current");
@@ -47,6 +48,7 @@ public final class DumpReport {
     lines.add("Tracked shaft: " + current.map(ShaftType::displayName).orElse("none"));
     String summary = corpses.summary();
     lines.add("Corpses counted: " + (summary.isEmpty() ? "none" : summary));
+    lines.add("Armour stands loaded: " + armourStandsLoaded);
     lines.add("Armour stand helmets nearby (" + nearbyHelmets.size() + "):");
     for (Helmet helmet : nearbyHelmets) {
       String id = helmet.skyblockId().orElse("no SkyBlock id");

@@ -50,6 +50,20 @@ final class CorpseScanner {
     return helmets;
   }
 
+  /** How many armour stands the client has loaded, for the dump command. */
+  static int armourStandCount(Minecraft client) {
+    if (client.level == null) {
+      return 0;
+    }
+    int count = 0;
+    for (Entity entity : client.level.entitiesForRendering()) {
+      if (entity instanceof ArmorStand) {
+        count++;
+      }
+    }
+    return count;
+  }
+
   /** The SkyBlock item id Hypixel stores in the item's custom data, if any. */
   private static Optional<String> skyblockId(ItemStack stack) {
     if (stack.isEmpty()) {
