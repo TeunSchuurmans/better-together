@@ -1,0 +1,29 @@
+package io.github.teunschuurmans.bettertogether.client;
+
+import io.github.teunschuurmans.bettertogether.BetterTogetherClient;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.minecraft.resources.Identifier;
+
+/** Wires shaft detection, the HUD line and the client commands into the game. */
+public final class ClientSetup {
+  private ClientSetup() {}
+
+  /** Registers every listener. Called once from the client entry point. */
+  public static void register() {
+    ModConfig config = ModConfig.load();
+    ShaftDetector detector = new ShaftDetector();
+    ShaftHudElement hud = new ShaftHudElement(detector, config);
+
+    ClientTickEvents.END_CLIENT_TICK.register(detector::onEndTick);
+    HudElementRegistry.attachElementBefore(
+        VanillaHudElements.CHAT,
+        Identifier.fromNamespaceAndPath(BetterTogetherClient.MOD_ID, "shaft"),
+        hud::extract);
+    ClientCommandRegistrationCallback.EVENT.register(
+        (dispatcher, buildContext) ->
+            BetterTogetherCommands.register(dispatcher, detector, config));
+  }
+}
