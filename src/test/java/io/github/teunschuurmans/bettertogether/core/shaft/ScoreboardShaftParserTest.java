@@ -29,6 +29,14 @@ class ScoreboardShaftParserTest {
   }
 
   @Test
+  void readsCodeFromPeridotShaftSampleAsTheModSeesIt() throws IOException {
+    // Captured with /bettertogether dump: the raw sidebar has a two-digit year.
+    Optional<String> code = ScoreboardShaftParser.findCode(fixture("peridot-1.txt"));
+    assertEquals(Optional.of("PERI_1"), code);
+    assertEquals(Optional.of(ShaftType.PERIDOT_1), ShaftType.fromCode(code.orElseThrow()));
+  }
+
+  @Test
   void ignoresFormattingCodes() {
     assertEquals(
         Optional.of("JASP_C"),
