@@ -1,5 +1,6 @@
 package io.github.teunschuurmans.bettertogether;
 
+import io.github.teunschuurmans.bettertogether.client.ClientSetup;
 import net.fabricmc.api.ClientModInitializer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -12,6 +13,7 @@ public final class BetterTogetherClient implements ClientModInitializer {
 
   @Override
   public void onInitializeClient() {
+    ClientSetup.register();
     LOGGER.info("Better Together loaded");
   }
 }
