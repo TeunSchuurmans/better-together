@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<!DOCTYPE import-control PUBLIC
+    "-//Checkstyle//DTD ImportControl Configuration 1.4//EN"
+    "https://checkstyle.org/dtds/import_control_1_4.dtd">
+<import-control pkg="io.github.teunschuurmans.bettertogether" strategyOnMismatch="allowed">
+  <subpackage name="core" strategyOnMismatch="allowed">
+    <disallow pkg="net.minecraft"/>
+    <disallow pkg="com.mojang"/>
+    <disallow pkg="net.fabricmc"/>
+  </subpackage>
+</import-control>
