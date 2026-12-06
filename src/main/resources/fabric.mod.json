@@ -1,0 +1,27 @@
+{
+	"schemaVersion": 1,
+	"id": "bettertogether",
+	"version": "${version}",
+	"name": "Better Together",
+	"description": "Find Glacite Mineshaft partners in Hypixel SkyBlock: sign up for the shaft types you want and get invited by players who find them.",
+	"authors": [
+		"TeunSchuurmans"
+	],
+	"contact": {
+		"sources": "https://github.com/TeunSchuurmans/better-together",
+		"issues": "https://github.com/TeunSchuurmans/better-together/issues"
+	},
+	"license": "MIT",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"io.github.teunschuurmans.bettertogether.BetterTogetherClient"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=${loader_version}",
+		"minecraft": "~${minecraft_version}",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
