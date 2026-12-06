@@ -7,10 +7,11 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.CommonColors;
 
-/** Draws the current shaft and corpse counts in the top-left corner (US-03, US-24, US-25). */
+/**
+ * Draws the current shaft and corpse counts at the position set in the config (US-03, US-24,
+ * US-25).
+ */
 final class ShaftHudElement {
-  private static final int X = 4;
-  private static final int Y = 4;
   private static final int LINE_HEIGHT = 10;
 
   private final ShaftDetector detector;
@@ -28,7 +29,12 @@ final class ShaftHudElement {
     List<String> lines = ShaftHud.lines(detector.tracker().current(), detector.corpses());
     Minecraft client = Minecraft.getInstance();
     for (int i = 0; i < lines.size(); i++) {
-      graphics.text(client.font, lines.get(i), X, Y + i * LINE_HEIGHT, CommonColors.WHITE);
+      graphics.text(
+          client.font,
+          lines.get(i),
+          config.hudX,
+          config.hudY + i * LINE_HEIGHT,
+          CommonColors.WHITE);
     }
   }
 }

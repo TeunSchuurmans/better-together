@@ -11,9 +11,9 @@ public final class ShaftHud {
 
   /**
    * The HUD lines: nothing outside a shaft; otherwise the type and category, for example {@code
-   * Onyx 1 · gem/ore}, followed by the corpse counts when any corpse has been seen.
+   * Onyx 1 · gem/ore}, followed by the corpse counts when the shaft has corpses.
    */
-  public static List<String> lines(Optional<ShaftType> shaft, CorpseCounter corpses) {
+  public static List<String> lines(Optional<ShaftType> shaft, List<Corpse> corpses) {
     Objects.requireNonNull(shaft, "shaft");
     Objects.requireNonNull(corpses, "corpses");
     if (shaft.isEmpty()) {
@@ -22,7 +22,7 @@ public final class ShaftHud {
     ShaftType type = shaft.get();
     List<String> lines = new ArrayList<>();
     lines.add(type.displayName() + " · " + type.category().label());
-    String summary = corpses.summary();
+    String summary = TabListCorpseParser.summary(corpses);
     if (!summary.isEmpty()) {
       lines.add("Corpses: " + summary);
     }

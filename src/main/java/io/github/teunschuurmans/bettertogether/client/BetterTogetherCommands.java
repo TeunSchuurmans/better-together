@@ -1,6 +1,7 @@
 package io.github.teunschuurmans.bettertogether.client;
 
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import io.github.teunschuurmans.bettertogether.BetterTogetherClient;
 import io.github.teunschuurmans.bettertogether.core.shaft.DumpReport;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
@@ -29,8 +30,7 @@ final class BetterTogetherCommands {
                           DumpReport.lines(
                                   SidebarReader.read(client),
                                   detector.tracker().current(),
-                                  detector.corpses(),
-                                  CorpseScanner.nearbyHelmets(client))
+                                  TabListReader.read(client))
                               .forEach(
                                   line ->
                                       context.getSource().sendFeedback(Component.literal(line)));
@@ -42,8 +42,31 @@ final class BetterTogetherCommands {
                         ClientCommands.literal("on")
                             .executes(context -> setHud(context.getSource(), config, true)))
                     .then(
+                        ClientCommands.literal("move")
+                            .then(
+                                ClientCommands.argument("x", IntegerArgumentType.integer(0))
+                                    .then(
+                                        ClientCommands.argument("y", IntegerArgumentType.integer(0))
+                                            .executes(
+                                                context ->
+                                                    moveHud(
+                                                        context.getSource(),
+                                                        config,
+                                                        IntegerArgumentType.getInteger(
+                                                            context, "x"),
+                                                        IntegerArgumentType.getInteger(
+                                                            context, "y"))))))
+                    .then(
                         ClientCommands.literal("off")
                             .executes(context -> setHud(context.getSource(), config, false)))));
+  }
+
+  private static int moveHud(FabricClientCommandSource source, ModConfig config, int x, int y) {
+    config.hudX = x;
+    config.hudY = y;
+    config.save();
+    source.sendFeedback(Component.literal("Better Together HUD moved to " + x + ", " + y));
+    return 1;
   }
 
   private static int setHud(FabricClientCommandSource source, ModConfig config, boolean enabled) {

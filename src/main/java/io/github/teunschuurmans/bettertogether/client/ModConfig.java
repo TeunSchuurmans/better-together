@@ -19,6 +19,11 @@ final class ModConfig {
   /** Whether the shaft HUD line is shown. */
   boolean hudEnabled = true;
 
+  /** HUD position in GUI pixels from the top-left corner. Below most other mods' top-left text. */
+  int hudX = 4;
+
+  int hudY = 60;
+
   private static Path path() {
     return FabricLoader.getInstance().getConfigDir().resolve(BetterTogetherClient.MOD_ID + ".json");
   }

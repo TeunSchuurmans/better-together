@@ -1,35 +1,37 @@
 package io.github.teunschuurmans.bettertogether.client;
 
 import io.github.teunschuurmans.bettertogether.BetterTogetherClient;
-import io.github.teunschuurmans.bettertogether.core.shaft.CorpseCounter;
-import io.github.teunschuurmans.bettertogether.core.shaft.CorpseType;
+import io.github.teunschuurmans.bettertogether.core.shaft.Corpse;
 import io.github.teunschuurmans.bettertogether.core.shaft.ScoreboardShaftParser;
 import io.github.teunschuurmans.bettertogether.core.shaft.ShaftTracker;
 import io.github.teunschuurmans.bettertogether.core.shaft.ShaftTracker.Change;
+import io.github.teunschuurmans.bettertogether.core.shaft.TabListCorpseParser;
+import java.util.List;
 import java.util.Optional;
 import net.minecraft.client.Minecraft;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Reads the sidebar a few times a second, feeds the shaft tracker, and counts corpses while the
- * player is in a shaft. Read-only: it never sends chat, commands or packets.
+ * Reads the sidebar and tab list a few times a second, feeds the shaft tracker, and keeps the
+ * shaft's corpse list. Read-only: it never sends chat, commands or packets.
  */
 final class ShaftDetector {
   private static final Logger LOGGER = LoggerFactory.getLogger(BetterTogetherClient.MOD_ID);
 
-  /** Ticks between sidebar reads: 5 ticks is four reads a second. */
+  /** Ticks between reads: 5 ticks is four reads a second. */
   private static final int READ_INTERVAL_TICKS = 5;
 
   private final ShaftTracker tracker = new ShaftTracker();
-  private final CorpseCounter corpses = new CorpseCounter();
+  private List<Corpse> corpses = List.of();
   private int ticks;
 
   ShaftTracker tracker() {
     return tracker;
   }
 
-  CorpseCounter corpses() {
+  /** The corpses of the current shaft, empty when not in a shaft. */
+  List<Corpse> corpses() {
     return corpses;
   }
 
@@ -41,24 +43,16 @@ final class ShaftDetector {
     Optional<String> code = ScoreboardShaftParser.findCode(SidebarReader.read(client));
     for (Change change : tracker.update(code)) {
       switch (change) {
-        case Change.Entered entered -> {
-          corpses.reset();
-          LOGGER.info("Entered {} mineshaft", entered.type().displayName());
-        }
-        case Change.Left left -> {
-          corpses.reset();
-          LOGGER.info("Left {} mineshaft", left.type().displayName());
-        }
+        case Change.Entered entered ->
+            LOGGER.info("Entered {} mineshaft", entered.type().displayName());
+        case Change.Left left -> LOGGER.info("Left {} mineshaft", left.type().displayName());
         case Change.UnknownCode unknown ->
             LOGGER.warn("Unknown mineshaft code '{}'; please report it", unknown.code());
       }
     }
-    if (tracker.current().isPresent()) {
-      CorpseScanner.forEachHelmet(
-          client,
-          (stand, helmetId) ->
-              CorpseType.fromHelmetId(helmetId)
-                  .ifPresent(type -> corpses.record(stand.getUUID(), type)));
-    }
+    corpses =
+        tracker.current().isPresent()
+            ? TabListCorpseParser.parse(TabListReader.read(client))
+            : List.of();
   }
 }
