@@ -40,8 +40,8 @@ final class BetterTogetherCommands {
                               a -> a.login(),
                               player ->
                                   api.tell(
-                                      Component.literal(
-                                          "Logged in to Better Together as " + player.name())));
+                                      "Logged in to Better Together as " + player.name(),
+                                      ApiService.GREEN));
                           return 1;
                         }))
             .then(

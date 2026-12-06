@@ -11,16 +11,14 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.Consumer;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ServerData;
-import net.minecraft.network.chat.Component;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Runs API calls on a background thread and tells the player about connection changes once, in
- * their own chat. Logs in automatically only when the player joins Hypixel.
+ * Runs API calls on a background thread and tells the player about connection changes once, with a
+ * short line on their own screen. Logs in automatically only when the player joins Hypixel.
  */
 final class ApiService {
   private static final Logger LOGGER = LoggerFactory.getLogger(BetterTogetherClient.MOD_ID);
@@ -29,7 +27,14 @@ final class ApiService {
   private final ModConfig config;
   private volatile BetterTogetherApi api;
   private String serverUrl;
+  static final int GREEN = 0xFF55FF55;
+  static final int YELLOW = 0xFFFFFF55;
+  static final int RED = 0xFFFF5555;
+  static final int WHITE = 0xFFFFFFFF;
+  private static final long NOTICE_MILLIS = 8_000;
+
   private final ConnectionStatus status = new ConnectionStatus();
+  private volatile Notice notice;
   private final ExecutorService executor =
       Executors.newSingleThreadExecutor(
           runnable -> {
@@ -111,16 +116,14 @@ final class ApiService {
           try {
             T value = call.run(api);
             if (status.onSuccess()) {
-              tell(
-                  Component.literal("Better Together is back online.")
-                      .withStyle(ChatFormatting.GREEN));
+              tell("Better Together is back online.", GREEN);
             }
             client.execute(() -> onSuccess.accept(value));
             result.complete(value);
           } catch (ApiException e) {
             LOGGER.info("Better Together API call failed: {}", e.code());
             if (status.onFailure(e, System.currentTimeMillis())) {
-              tell(Component.literal(describe(e)).withStyle(ChatFormatting.YELLOW));
+              tell(describe(e), YELLOW);
             }
             result.completeExceptionally(e);
           } catch (RuntimeException e) {
@@ -141,13 +144,20 @@ final class ApiService {
     return "Better Together: " + e.getMessage();
   }
 
-  /** Prints to the player's own chat only. */
-  void tell(Component message) {
-    client.execute(
-        () -> {
-          if (client.player != null) {
-            client.player.displayClientMessage(message, false);
-          }
-        });
+  /**
+   * Shows a short status line on the player's own screen for a few seconds (drawn by {@link
+   * StatusHudElement}). Nothing is sent anywhere.
+   */
+  void tell(String message, int color) {
+    notice = new Notice(message, color, System.currentTimeMillis() + NOTICE_MILLIS);
   }
+
+  /** The status line to show now, or null. */
+  Notice notice() {
+    Notice current = notice;
+    return current != null && current.until() > System.currentTimeMillis() ? current : null;
+  }
+
+  /** A status line and when it disappears. */
+  record Notice(String text, int color, long until) {}
 }

@@ -13,7 +13,6 @@ import io.github.teunschuurmans.bettertogether.core.api.RegistrationForm;
 import io.github.teunschuurmans.bettertogether.core.shaft.CorpseType;
 import io.github.teunschuurmans.bettertogether.core.shaft.ShaftCategory;
 import io.github.teunschuurmans.bettertogether.core.shaft.ShaftType;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
@@ -55,11 +54,10 @@ final class BetterTogetherScreen {
             a -> a.saveRegistrations(list),
             saved ->
                 api.tell(
-                    Component.literal(
-                            "Better Together: saved, you wait for "
-                                + queues
-                                + (queues == 1 ? " shaft type." : " shaft types."))
-                        .withStyle(ChatFormatting.GREEN)))
+                    "Better Together: saved, you wait for "
+                        + queues
+                        + (queues == 1 ? " shaft type." : " shaft types."),
+                    ApiService.GREEN))
         .exceptionally(
             e -> {
               Throwable cause = e.getCause() == null ? e : e.getCause();
@@ -67,9 +65,7 @@ final class BetterTogetherScreen {
                       instanceof
                       io.github.teunschuurmans.bettertogether.core.api.ApiException apiError
                   && !apiError.isOffline()) {
-                api.tell(
-                    Component.literal("Better Together: not saved. " + apiError.getMessage())
-                        .withStyle(ChatFormatting.RED));
+                api.tell("Better Together: not saved. " + apiError.getMessage(), ApiService.RED);
               }
               return null;
             });
