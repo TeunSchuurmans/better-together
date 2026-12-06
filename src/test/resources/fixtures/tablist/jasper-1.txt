@@ -5,11 +5,6 @@ Area: Mineshaft
  Gems: 0
  Scrap: 0
 
-Profile: Pineapple
- SB Level: [392] 58/100 XP
- Bank: 2.7k
- Interest: 17 Hours (70)
-
 Pet:
  [Lvl 100] Glacite Golem
  MAX LEVEL
