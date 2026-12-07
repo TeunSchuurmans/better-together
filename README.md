@@ -51,6 +51,13 @@ Better Together connects players who want a shaft with players who find one:
 - **No unfair advantage.** The mod follows Hypixel's rules on allowed modifications: no automation
   and no packet tricks.
 
+## Credits
+
+- Item model IDs and head textures for the icons come from the
+  [NotEnoughUpdates item repository](https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO)
+  (MIT License, Copyright (c) 2020 Moulberry). The mod only stores these IDs: the pictures come
+  from Hypixel's own resource pack while you play there and from Mojang's skin server.
+
 ## Requirements
 
 - Minecraft Java Edition 26.3

@@ -112,7 +112,9 @@ final class ShaftList extends ContainerObjectSelectionList<ShaftList.Row> {
               .size(TOGGLE_WIDTH, 20)
               .build();
       this.corpses = choice.takesMinimums() ? RegistrationForm.minimumCorpseTypes() : List.of();
+      this.icon = IconStacks.create(client, ShaftIcon.of(choice));
       for (CorpseType corpse : corpses) {
+        corpseIcons.add(IconStacks.create(client, ShaftIcon.of(corpse)));
         corpseButtons.add(
             Button.builder(
                     Component.empty(),
