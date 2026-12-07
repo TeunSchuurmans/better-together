@@ -20,6 +20,11 @@ repositories {
 		content { includeGroup 'dev.isxander' }
 	}
 	maven {
+		name = 'TerraformersMC (Mod Menu)'
+		url = 'https://maven.terraformersmc.com/releases'
+		content { includeGroup 'com.terraformersmc' }
+	}
+	maven {
 		// YACL's JSON5 parser
 		name = 'Quilt'
 		url = 'https://maven.quiltmc.org/repository/release'
@@ -32,6 +37,8 @@ dependencies {
 	implementation libs.fabric.loader
 	implementation libs.fabric.api
 	implementation libs.yacl
+	// Optional for players: only the API is needed to compile the integration.
+	compileOnly libs.modmenu
 
 	testImplementation platform(libs.junit.bom)
 	testImplementation libs.junit.jupiter
@@ -86,6 +93,12 @@ fabricApi {
 		// Lets the test start a dedicated server; this accepts the Minecraft EULA for test runs.
 		eula = true
 	}
+}
+
+// The game tests run with Mod Menu installed, to open the screen the way players do. Declared after
+// fabricApi.configureTests, which creates the gametest source set.
+dependencies {
+	gametestImplementation libs.modmenu
 }
 
 // The mock Hypixel server shows the same captured fixtures the unit tests use.
