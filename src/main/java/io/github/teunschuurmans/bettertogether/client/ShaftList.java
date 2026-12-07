@@ -2,6 +2,7 @@ package io.github.teunschuurmans.bettertogether.client;
 
 import io.github.teunschuurmans.bettertogether.core.api.RegistrationForm;
 import io.github.teunschuurmans.bettertogether.core.api.ShaftChoice;
+import io.github.teunschuurmans.bettertogether.core.api.ShaftColors;
 import io.github.teunschuurmans.bettertogether.core.api.ShaftIcon;
 import io.github.teunschuurmans.bettertogether.core.shaft.CorpseType;
 import java.util.ArrayList;
@@ -14,9 +15,10 @@ import net.minecraft.client.gui.components.ContainerObjectSelectionList;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.CommonColors;
 import net.minecraft.world.item.ItemStack;
+import org.lwjgl.glfw.GLFW;
 
 /**
  * The scrolling list of shafts: a header per section (crystal, gemstone, ore, misc), then one row
@@ -120,11 +122,7 @@ final class ShaftList extends ContainerObjectSelectionList<ShaftList.Row> {
             Button.builder(
                     Component.empty(),
                     b -> {
-                      int next = form.minimum(choice.family(), corpse) + 1;
-                      if (next > form.maxMinimum(choice.family(), corpse)) {
-                        next = 0;
-                      }
-                      form.setMinimum(choice.family(), corpse, next);
+                      form.raiseMinimum(choice.family(), corpse);
                       refresh();
                     })
                 .size(CORPSE_WIDTH, 20)
@@ -133,11 +131,11 @@ final class ShaftList extends ContainerObjectSelectionList<ShaftList.Row> {
                         Component.literal(
                             "Minimum "
                                 + corpse.displayName()
-                                + " corpses. Click to raise; it goes back to 0 after "
+                                + " corpses. Left-click to raise, right-click to lower. At most "
                                 + RegistrationForm.MAX_MINIMUM
-                                + " or when all minimums add up to "
+                                + " each and "
                                 + RegistrationForm.MAX_TOTAL_MINIMUM
-                                + ".")))
+                                + " in total.")))
                 .build());
       }
       refresh();
@@ -153,7 +151,9 @@ final class ShaftList extends ContainerObjectSelectionList<ShaftList.Row> {
         CorpseType corpse = corpses.get(i);
         Button button = corpseButtons.get(i);
         button.visible = waiting;
-        button.setMessage(Component.literal(String.valueOf(form.minimum(choice.family(), corpse))));
+        button.setMessage(
+            Component.literal(String.valueOf(form.minimum(choice.family(), corpse)))
+                .withColor(ShaftColors.of(corpse)));
       }
     }
 
@@ -170,7 +170,7 @@ final class ShaftList extends ContainerObjectSelectionList<ShaftList.Row> {
           choice.name(),
           getX() + 22,
           getY() + (getHeight() - client.font.lineHeight) / 2 + 1,
-          CommonColors.WHITE);
+          0xFF000000 | ShaftColors.of(choice));
       int right = getX() + getWidth();
       toggle.setX(right - TOGGLE_WIDTH);
       toggle.setY(y);
@@ -189,6 +189,23 @@ final class ShaftList extends ContainerObjectSelectionList<ShaftList.Row> {
         }
         x -= 3;
       }
+    }
+
+    /** Right-click on a corpse button lowers that minimum; left clicks go to the buttons. */
+    @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+      if (event.button() == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
+        for (int i = 0; i < corpseButtons.size(); i++) {
+          Button button = corpseButtons.get(i);
+          if (button.visible && button.isMouseOver(event.x(), event.y())) {
+            form.lowerMinimum(choice.family(), corpses.get(i));
+            button.playDownSound(client.getSoundManager());
+            refresh();
+            return true;
+          }
+        }
+      }
+      return super.mouseClicked(event, doubleClick);
     }
 
     @Override

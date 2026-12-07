@@ -14,8 +14,8 @@ import net.minecraft.util.CommonColors;
 
 /**
  * The Better Together screen (US-08) with two tabs: the shafts the player waits for, in one list
- * with a section per kind of shaft, and the mod's settings. Done saves the settings and sends the
- * whole registration list to the server once; Cancel and Escape forget the changes.
+ * with a section per kind of shaft, and the mod's settings. Save and quit saves the settings and
+ * sends the whole registration list to the server once; Cancel and Escape forget the changes.
  */
 final class BetterTogetherScreen extends Screen {
   private static final int TAB_WIDTH = 100;
@@ -81,11 +81,11 @@ final class BetterTogetherScreen extends Screen {
 
     int footerY = height - FOOTER + 8;
     addRenderableWidget(
-        Button.builder(Component.literal("Done"), b -> saveAndClose())
+        Button.builder(Component.literal("Cancel"), b -> onClose())
             .bounds(width / 2 - 154, footerY, 150, BUTTON_HEIGHT)
             .build());
     addRenderableWidget(
-        Button.builder(Component.literal("Cancel"), b -> onClose())
+        Button.builder(Component.literal("Save and quit"), b -> saveAndClose())
             .bounds(width / 2 + 4, footerY, 150, BUTTON_HEIGHT)
             .build());
   }
