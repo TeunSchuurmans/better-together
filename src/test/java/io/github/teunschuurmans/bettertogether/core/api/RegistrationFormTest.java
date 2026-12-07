@@ -257,4 +257,22 @@ class RegistrationFormTest {
     assertTrue(form.waiting("Littlefoot's Den"));
     assertEquals(0, form.total("Littlefoot's Den"));
   }
+
+  @Test
+  void raisingAndLoweringWrapAround() {
+    RegistrationForm form = new RegistrationForm();
+    form.setWaiting("Jade", true);
+    form.setMinimum("Jade", CorpseType.UMBER, 2);
+
+    form.raiseMinimum("Jade", CorpseType.LAPIS);
+    form.raiseMinimum("Jade", CorpseType.LAPIS);
+    assertEquals(2, form.minimum("Jade", CorpseType.LAPIS));
+    form.raiseMinimum("Jade", CorpseType.LAPIS);
+    assertEquals(0, form.minimum("Jade", CorpseType.LAPIS), "total of 4 reached, back to 0");
+
+    form.lowerMinimum("Jade", CorpseType.LAPIS);
+    assertEquals(2, form.minimum("Jade", CorpseType.LAPIS), "below 0 goes to the highest allowed");
+    form.lowerMinimum("Jade", CorpseType.LAPIS);
+    assertEquals(1, form.minimum("Jade", CorpseType.LAPIS));
+  }
 }
