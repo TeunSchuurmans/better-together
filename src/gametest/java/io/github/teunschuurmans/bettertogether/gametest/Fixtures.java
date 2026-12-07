@@ -15,14 +15,22 @@ final class Fixtures {
 
   /** The lines of a fixture, for example {@code scoreboard/onyx-1.txt}. */
   static List<String> lines(String name) {
-    String path = "fixtures/" + name;
+    return read("fixtures/" + name).lines().toList();
+  }
+
+  /** A contract example from {@code src/test/resources/contract}, for example an error body. */
+  static String contract(String name) {
+    return read("contract/" + name);
+  }
+
+  private static String read(String path) {
     try (InputStream in = Fixtures.class.getClassLoader().getResourceAsStream(path)) {
       if (in == null) {
-        throw new IllegalStateException("Fixture not found: " + path);
+        throw new IllegalStateException("Test resource not found: " + path);
       }
-      return new String(in.readAllBytes(), StandardCharsets.UTF_8).lines().toList();
+      return new String(in.readAllBytes(), StandardCharsets.UTF_8);
     } catch (IOException e) {
-      throw new UncheckedIOException("Could not read fixture " + path, e);
+      throw new UncheckedIOException("Could not read " + path, e);
     }
   }
 }
