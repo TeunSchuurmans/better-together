@@ -60,6 +60,14 @@ public final class FakeMojang implements AutoCloseable {
     return instance;
   }
 
+  /** Stops the fake if it was started. */
+  public static synchronized void stopIfRunning() {
+    if (instance != null) {
+      instance.close();
+      instance = null;
+    }
+  }
+
   /** The running fake. */
   public static FakeMojang get() {
     FakeMojang current = instance;
