@@ -1,52 +1,171 @@
 package io.github.teunschuurmans.bettertogether.client;
 
-import dev.isxander.yacl3.api.ConfigCategory;
-import dev.isxander.yacl3.api.Option;
-import dev.isxander.yacl3.api.OptionDescription;
-import dev.isxander.yacl3.api.OptionGroup;
-import dev.isxander.yacl3.api.YetAnotherConfigLib;
-import dev.isxander.yacl3.api.controller.IntegerSliderControllerBuilder;
-import dev.isxander.yacl3.api.controller.StringControllerBuilder;
-import dev.isxander.yacl3.api.controller.TickBoxControllerBuilder;
+import io.github.teunschuurmans.bettertogether.core.api.ApiException;
 import io.github.teunschuurmans.bettertogether.core.api.ApiModels;
 import io.github.teunschuurmans.bettertogether.core.api.RegistrationForm;
-import io.github.teunschuurmans.bettertogether.core.shaft.CorpseType;
-import io.github.teunschuurmans.bettertogether.core.shaft.ShaftCategory;
-import io.github.teunschuurmans.bettertogether.core.shaft.ShaftType;
-import java.util.List;
-import java.util.stream.Collectors;
+import io.github.teunschuurmans.bettertogether.core.api.ShaftChoice;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.CommonColors;
 
 /**
- * The Better Together screen, built with YACL (US-08): which shafts to wait for, and the mod's
- * settings. Saving sends the whole registration list to the server once.
+ * The Better Together screen (US-08) with two tabs: the shafts the player waits for, in one list
+ * with a section per kind of shaft, and the mod's settings. Done saves the settings and sends the
+ * whole registration list to the server once; Cancel and Escape forget the changes.
  */
-final class BetterTogetherScreen {
-  private BetterTogetherScreen() {}
+final class BetterTogetherScreen extends Screen {
+  private static final int TAB_WIDTH = 100;
+  private static final int BUTTON_HEIGHT = 20;
+  private static final int LIST_TOP = 48;
+  private static final int FOOTER = 36;
+
+  private final Screen parent;
+  private final ModConfig config;
+  private final ApiService api;
+  private final RegistrationForm form;
+
+  private boolean settingsTab;
+  private boolean hudEnabled;
+  private String serverUrl;
+
+  private BetterTogetherScreen(
+      Screen parent, ModConfig config, ApiService api, RegistrationForm form) {
+    super(Component.literal("Better Together"));
+    this.parent = parent;
+    this.config = config;
+    this.api = api;
+    this.form = form;
+    this.hudEnabled = config.hudEnabled;
+    this.serverUrl = config.serverUrl;
+    this.settingsTab = form == null;
+  }
 
   /**
    * Builds the screen.
    *
-   * @param form the player's registrations, or null when they could not be loaded (then only the
-   *     settings are shown)
+   * @param form the player's registrations, or null when they could not be loaded (then the
+   *     settings tab opens, so a wrong server URL can be fixed)
    */
   static Screen create(Screen parent, ModConfig config, ApiService api, RegistrationForm form) {
-    YetAnotherConfigLib.Builder builder =
-        YetAnotherConfigLib.createBuilder().title(Component.literal("Better Together"));
-    if (form != null) {
-      builder.category(shafts(form)).category(gemOre(form));
+    return new BetterTogetherScreen(parent, config, api, form);
+  }
+
+  @Override
+  protected void init() {
+    int tabsLeft = width / 2 - TAB_WIDTH - 2;
+    Button shafts =
+        Button.builder(Component.literal("Shafts"), b -> switchTab(false))
+            .bounds(tabsLeft, 22, TAB_WIDTH, BUTTON_HEIGHT)
+            .build();
+    Button settings =
+        Button.builder(Component.literal("Settings"), b -> switchTab(true))
+            .bounds(tabsLeft + TAB_WIDTH + 4, 22, TAB_WIDTH, BUTTON_HEIGHT)
+            .build();
+    // The open tab's button is greyed out, like a selected tab.
+    shafts.active = settingsTab;
+    settings.active = !settingsTab;
+    addRenderableWidget(shafts);
+    addRenderableWidget(settings);
+
+    if (settingsTab) {
+      initSettings();
+    } else if (form != null) {
+      addRenderableWidget(
+          new ShaftList(
+              minecraft, width, height - LIST_TOP - FOOTER, LIST_TOP, form, ShaftChoice.all()));
     }
-    builder.category(settings(config));
-    builder.save(
-        () -> {
-          config.save();
-          api.reconfigure(config);
-          if (form != null) {
-            save(api, form);
-          }
-        });
-    return builder.build().generateScreen(parent);
+
+    int footerY = height - FOOTER + 8;
+    addRenderableWidget(
+        Button.builder(Component.literal("Done"), b -> saveAndClose())
+            .bounds(width / 2 - 154, footerY, 150, BUTTON_HEIGHT)
+            .build());
+    addRenderableWidget(
+        Button.builder(Component.literal("Cancel"), b -> onClose())
+            .bounds(width / 2 + 4, footerY, 150, BUTTON_HEIGHT)
+            .build());
+  }
+
+  private void initSettings() {
+    int left = width / 2 - 155;
+    addRenderableWidget(
+        Button.builder(
+                hudLabel(),
+                b -> {
+                  hudEnabled = !hudEnabled;
+                  b.setMessage(hudLabel());
+                })
+            .bounds(left, LIST_TOP + 8, 310, BUTTON_HEIGHT)
+            .build());
+
+    EditBox url =
+        new EditBox(font, left, LIST_TOP + 52, 310, BUTTON_HEIGHT, Component.literal("Server URL"));
+    url.setMaxLength(256);
+    url.setValue(serverUrl);
+    url.setResponder(value -> serverUrl = value);
+    addRenderableWidget(url);
+  }
+
+  private Component hudLabel() {
+    return Component.literal("Shaft HUD: ")
+        .append(
+            hudEnabled
+                ? Component.literal("On").withStyle(ChatFormatting.GREEN)
+                : Component.literal("Off").withStyle(ChatFormatting.RED));
+  }
+
+  void switchTab(boolean settings) {
+    settingsTab = settings;
+    rebuildWidgets();
+  }
+
+  @Override
+  public void extractRenderState(
+      GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    super.extractRenderState(graphics, mouseX, mouseY, delta);
+    centered(graphics, title.getString(), 8, CommonColors.WHITE);
+    if (settingsTab) {
+      int left = width / 2 - 155;
+      graphics.text(
+          font,
+          "Server URL (leave as is unless you run a test server)",
+          left,
+          LIST_TOP + 40,
+          0xFFA0A0A0);
+      if (form == null) {
+        centered(
+            graphics,
+            "Could not load your shafts. Check the server URL, then open this screen again.",
+            LIST_TOP + 90,
+            ApiService.YELLOW);
+      }
+    } else if (form == null) {
+      centered(graphics, "Could not load your shafts.", LIST_TOP + 20, ApiService.YELLOW);
+    }
+  }
+
+  private void centered(GuiGraphicsExtractor graphics, String text, int y, int color) {
+    graphics.text(font, text, (width - font.width(text)) / 2, y, color);
+  }
+
+  private void saveAndClose() {
+    config.hudEnabled = hudEnabled;
+    config.serverUrl = serverUrl.trim();
+    config.save();
+    api.reconfigure(config);
+    if (form != null) {
+      save(api, form);
+    }
+    onClose();
+  }
+
+  @Override
+  public void onClose() {
+    minecraft.gui.setScreen(parent);
   }
 
   private static void save(ApiService api, RegistrationForm form) {
@@ -63,127 +182,10 @@ final class BetterTogetherScreen {
         .exceptionally(
             e -> {
               Throwable cause = e.getCause() == null ? e : e.getCause();
-              if (cause
-                      instanceof
-                      io.github.teunschuurmans.bettertogether.core.api.ApiException apiError
-                  && !apiError.isOffline()) {
+              if (cause instanceof ApiException apiError && !apiError.isOffline()) {
                 api.tell("Better Together: not saved. " + apiError.getMessage(), ApiService.RED);
               }
               return null;
             });
-  }
-
-  private static ConfigCategory shafts(RegistrationForm form) {
-    ConfigCategory.Builder category =
-        ConfigCategory.createBuilder()
-            .name(Component.literal("Vanguard & Crystal"))
-            .tooltip(Component.literal("Finders of these shafts can invite up to 3 players."));
-    category.option(
-        Option.<Boolean>createBuilder()
-            .name(Component.literal("Vanguard"))
-            .description(OptionDescription.of(Component.literal("Wait for Vanguard shafts.")))
-            .binding(false, form::vanguard, form::setVanguard)
-            .controller(TickBoxControllerBuilder::create)
-            .build());
-    OptionGroup.Builder crystals =
-        OptionGroup.createBuilder()
-            .name(Component.literal("Crystal shafts"))
-            .description(
-                OptionDescription.of(Component.literal("Tick every crystal type you want.")));
-    for (ShaftType type : RegistrationForm.typesOf(ShaftCategory.CRYSTAL)) {
-      crystals.option(
-          Option.<Boolean>createBuilder()
-              .name(Component.literal(type.displayName()))
-              .binding(false, () -> form.crystal(type), value -> form.setCrystal(type, value))
-              .controller(TickBoxControllerBuilder::create)
-              .build());
-    }
-    return category.group(crystals.build()).build();
-  }
-
-  private static ConfigCategory gemOre(RegistrationForm form) {
-    ConfigCategory.Builder category =
-        ConfigCategory.createBuilder()
-            .name(Component.literal("Gemstone & ore"))
-            .tooltip(
-                Component.literal(
-                    "The finder invites 1 player, who mines the shaft alone. Set the minimum"
-                        + " corpses you want (at most 4 in total); 0 means any."));
-    for (String family : RegistrationForm.gemOreFamilies()) {
-      OptionGroup.Builder group =
-          OptionGroup.createBuilder().name(Component.literal(family)).collapsed(true);
-      group.option(
-          Option.<Boolean>createBuilder()
-              .name(Component.literal("Wait for " + family))
-              .description(OptionDescription.of(Component.literal(familyHint(family))))
-              .binding(false, () -> form.waiting(family), value -> form.setWaiting(family, value))
-              .controller(TickBoxControllerBuilder::create)
-              .build());
-      List<CorpseType> corpses =
-          RegistrationForm.takesMinimums(family)
-              ? RegistrationForm.minimumCorpseTypes()
-              : List.of();
-      for (CorpseType corpse : corpses) {
-        group.option(
-            Option.<Integer>createBuilder()
-                .name(Component.literal("Minimum " + corpse.displayName() + " corpses"))
-                .description(
-                    OptionDescription.of(
-                        Component.literal(
-                            "Only counts while you wait for this shaft. All minimums together"
-                                + " can be at most "
-                                + RegistrationForm.MAX_TOTAL_MINIMUM
-                                + ".")))
-                .binding(
-                    0,
-                    () -> form.minimum(family, corpse),
-                    value -> form.setMinimum(family, corpse, value))
-                .controller(
-                    option ->
-                        IntegerSliderControllerBuilder.create(option)
-                            .range(0, RegistrationForm.MAX_MINIMUM)
-                            .step(1))
-                .build());
-      }
-      category.group(group.build());
-    }
-    return category.build();
-  }
-
-  /** "Covers Jade 1 and Jade 2." for families with several shafts, else a plain line. */
-  private static String familyHint(String family) {
-    List<ShaftType> types = RegistrationForm.typesOfFamily(family);
-    if (types.size() == 1) {
-      return "Wait for " + family + " shafts.";
-    }
-    return "Covers "
-        + types.stream().map(ShaftType::displayName).collect(Collectors.joining(" and "))
-        + ".";
-  }
-
-  private static ConfigCategory settings(ModConfig config) {
-    return ConfigCategory.createBuilder()
-        .name(Component.literal("Settings"))
-        .option(
-            Option.<Boolean>createBuilder()
-                .name(Component.literal("Show shaft HUD"))
-                .binding(true, () -> config.hudEnabled, value -> config.hudEnabled = value)
-                .controller(TickBoxControllerBuilder::create)
-                .build())
-        .option(
-            Option.<String>createBuilder()
-                .name(Component.literal("Server URL"))
-                .description(
-                    OptionDescription.of(
-                        Component.literal(
-                            "The Better Together server. Leave as is unless you run a test"
-                                + " server.")))
-                .binding(
-                    "http://localhost:8080",
-                    () -> config.serverUrl,
-                    value -> config.serverUrl = value.trim())
-                .controller(StringControllerBuilder::create)
-                .build())
-        .build();
   }
 }

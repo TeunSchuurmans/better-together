@@ -15,20 +15,9 @@ base {
 repositories {
 	mavenCentral()
 	maven {
-		name = 'Xander (YACL)'
-		url = 'https://maven.isxander.dev/releases'
-		content { includeGroup 'dev.isxander' }
-	}
-	maven {
 		name = 'TerraformersMC (Mod Menu)'
 		url = 'https://maven.terraformersmc.com/releases'
 		content { includeGroup 'com.terraformersmc' }
-	}
-	maven {
-		// YACL's JSON5 parser
-		name = 'Quilt'
-		url = 'https://maven.quiltmc.org/repository/release'
-		content { includeGroup 'org.quiltmc.parsers' }
 	}
 }
 
@@ -36,7 +25,6 @@ dependencies {
 	minecraft libs.minecraft
 	implementation libs.fabric.loader
 	implementation libs.fabric.api
-	implementation libs.yacl
 	// Optional for players: only the API is needed to compile the integration.
 	compileOnly libs.modmenu
 

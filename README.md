@@ -26,9 +26,12 @@ Better Together connects players who want a shaft with players who find one:
   are saved in `config/bettertogether.json`.
 - `/bettertogether dump` prints what the mod reads (scoreboard lines, detected shaft and corpses)
   to your own chat, so you can report a shaft it gets wrong. It sends nothing to Hypixel.
-- **Sign up for shafts.** `/bettertogether` (or the J key, changeable under Controls as "Open Better Together") opens a screen where you tick the shafts you want: Vanguard, any crystal types, and
-  gemstone/ore shafts with a minimum number of Lapis, Umber, Tungsten and Vanguard corpses (0 means
-  any). Saving sends your list to the Better Together server. The same screen holds the settings.
+- **Sign up for shafts.** `/bettertogether` (or the J key, changeable under Controls as "Open
+  Better Together") opens a screen with two tabs. **Shafts** lists every shaft under Crystal,
+  Gemstone, Ore and Misc (Vanguard and Littlefoot's Den); turn on the ones you want. Gemstone and
+  ore shafts take a minimum number of Lapis, Umber and Tungsten corpses: click a corpse button to
+  raise it (at most 4 each and 4 in total, 0 means any). **Settings** holds the shaft HUD switch and
+  the server URL. Done sends your list to the Better Together server; Cancel forgets the changes.
   With [Mod Menu](https://modrinth.com/mod/modmenu) installed, clicking Better Together there opens
   the same screen.
 - **Login.** When you join Hypixel, the mod logs you in to the Better Together server with
@@ -55,8 +58,6 @@ Better Together connects players who want a shaft with players who find one:
 - Minecraft Java Edition 26.3
 - [Fabric Loader](https://fabricmc.net/use/) 0.20.1 or newer
 - [Fabric API](https://modrinth.com/mod/fabric-api)
-- [YetAnotherConfigLib (YACL)](https://modrinth.com/mod/yacl) 3.9.6 or newer, for the settings
-  screen
 - Optional: [Mod Menu](https://modrinth.com/mod/modmenu) 21.0.0 or newer, to open the screen from
   the mods list
 - Java 25 (bundled with the official Minecraft launcher)
