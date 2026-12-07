@@ -37,8 +37,29 @@ class QueueHudTest {
   }
 
   @Test
+  void colorsTheShaftAndEachCorpseMinimum() {
+    RegistrationForm form = new RegistrationForm();
+    form.setWaiting("Jade", true);
+    form.setMinimum("Jade", CorpseType.LAPIS, 2);
+    form.setMinimum("Jade", CorpseType.TUNGSTEN, 1);
+
+    QueueHud.Waiting jade = QueueHud.from(form.toList()).getFirst();
+
+    int gray = QueueHud.SEPARATOR_COLOR;
+    assertEquals(
+        List.of(
+            new QueueHud.Part("Jade", 0x55FF55),
+            new QueueHud.Part(" | ", gray),
+            new QueueHud.Part("2l", ShaftColors.of(CorpseType.LAPIS)),
+            new QueueHud.Part(", ", gray),
+            new QueueHud.Part("1t", ShaftColors.of(CorpseType.TUNGSTEN))),
+        jade.title());
+  }
+
+  @Test
   void numbersAQueuePosition() {
-    QueueHud.Waiting waiting = new QueueHud.Waiting("Ruby Crystal", "", "532", "waiting");
+    QueueHud.Waiting waiting =
+        new QueueHud.Waiting("Ruby Crystal", 0xFF5555, List.of(), "532", "waiting");
     assertEquals(List.of("Ruby Crystal", "Queue: #532", "Status: waiting"), waiting.lines());
   }
 }

@@ -18,7 +18,6 @@ final class QueueHudElement {
   private static final int BLOCK_GAP = 4;
   private static final int PADDING = 3;
   private static final int BACKGROUND = 0x80000000;
-  private static final int GOLD = 0xFFFFAA00;
   private static final int GRAY = 0xFFAAAAAA;
 
   private final ApiService api;
@@ -49,13 +48,15 @@ final class QueueHudElement {
     int lineY = y + PADDING;
     for (QueueHud.Waiting block : waiting) {
       List<String> blockLines = block.lines();
-      for (int i = 0; i < blockLines.size(); i++) {
+      int partX = x + PADDING;
+      for (QueueHud.Part part : block.title()) {
+        graphics.text(font, part.text(), partX, lineY, 0xFF000000 | part.color());
+        partX += font.width(part.text());
+      }
+      lineY += LINE_HEIGHT;
+      for (int i = 1; i < blockLines.size(); i++) {
         graphics.text(
-            font,
-            blockLines.get(i),
-            x + PADDING,
-            lineY,
-            i == 0 ? GOLD : i == 1 ? CommonColors.WHITE : GRAY);
+            font, blockLines.get(i), x + PADDING, lineY, i == 1 ? CommonColors.WHITE : GRAY);
         lineY += LINE_HEIGHT;
       }
       lineY += BLOCK_GAP;

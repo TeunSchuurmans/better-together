@@ -1,5 +1,6 @@
 package io.github.teunschuurmans.bettertogether.client;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import io.github.teunschuurmans.bettertogether.core.api.RegistrationForm;
 import io.github.teunschuurmans.bettertogether.core.api.ShaftChoice;
 import io.github.teunschuurmans.bettertogether.core.api.ShaftColors;
@@ -31,9 +32,6 @@ final class ShaftList extends ContainerObjectSelectionList<ShaftList.Row> {
   private static final int ICON = 16;
   private static final int GOLD = 0xFFFFAA00;
 
-  /** GLFW mouse button number of the right button. */
-  private static final int RIGHT_BUTTON = 1;
-
   private final Minecraft client;
 
   ShaftList(
@@ -53,6 +51,23 @@ final class ShaftList extends ContainerObjectSelectionList<ShaftList.Row> {
       }
       addEntry(new ShaftRow(form, choice));
     }
+  }
+
+  /**
+   * Clicks on a corpse button are handled here, before the list and the button see them: left
+   * raises the minimum, right lowers it. Vanilla lists and buttons only take left clicks, so a
+   * right click never reached the row.
+   */
+  @Override
+  public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+    if (isMouseOver(event.x(), event.y())) {
+      for (Row row : children()) {
+        if (row instanceof ShaftRow shaftRow && shaftRow.clickCorpse(event)) {
+          return true;
+        }
+      }
+    }
+    return super.mouseClicked(event, doubleClick);
   }
 
   @Override
@@ -193,21 +208,43 @@ final class ShaftList extends ContainerObjectSelectionList<ShaftList.Row> {
       }
     }
 
-    /** Right-click on a corpse button lowers that minimum; left clicks go to the buttons. */
-    @Override
-    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-      if (event.button() == RIGHT_BUTTON) {
-        for (int i = 0; i < corpseButtons.size(); i++) {
-          Button button = corpseButtons.get(i);
-          if (button.visible && button.isMouseOver(event.x(), event.y())) {
+    /**
+     * Raises (left button) or lowers (right button) the corpse minimum under the cursor. Returns
+     * false when the click is not on a visible corpse button of this row.
+     */
+    boolean clickCorpse(MouseButtonEvent event) {
+      int mouseButton = event.button();
+      if (mouseButton != InputConstants.MOUSE_BUTTON_LEFT
+          && mouseButton != InputConstants.MOUSE_BUTTON_RIGHT) {
+        return false;
+      }
+      if (event.y() < getY() || event.y() >= getY() + getHeight()) {
+        return false;
+      }
+      for (int i = 0; i < corpseButtons.size(); i++) {
+        Button button = corpseButtons.get(i);
+        if (button.visible && button.isMouseOver(event.x(), event.y())) {
+          if (mouseButton == InputConstants.MOUSE_BUTTON_RIGHT) {
             form.lowerMinimum(choice.family(), corpses.get(i));
-            button.playDownSound(client.getSoundManager());
-            refresh();
-            return true;
+          } else {
+            form.raiseMinimum(choice.family(), corpses.get(i));
           }
+          button.playDownSound(client.getSoundManager());
+          refresh();
+          return true;
         }
       }
-      return super.mouseClicked(event, doubleClick);
+      return false;
+    }
+
+    /** The corpse button for a corpse type, for game tests; null when the row has none. */
+    Button corpseButton(CorpseType corpse) {
+      int index = corpses.indexOf(corpse);
+      return index < 0 ? null : corpseButtons.get(index);
+    }
+
+    ShaftChoice choice() {
+      return choice;
     }
 
     @Override

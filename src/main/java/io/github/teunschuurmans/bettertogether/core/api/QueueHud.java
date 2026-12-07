@@ -19,14 +19,41 @@ public final class QueueHud {
 
   private QueueHud() {}
 
-  /** One shaft the player waits for, as three HUD lines. */
-  public record Waiting(String shaft, String minimums, String position, String status) {
+  /** Colour (RGB) of the separators between the shaft name and its corpse minimums. */
+  public static final int SEPARATOR_COLOR = 0xAAAAAA;
+
+  /** A piece of HUD text in one colour (RGB). */
+  public record Part(String text, int color) {}
+
+  /**
+   * One shaft the player waits for, as three HUD lines. The shaft name and each corpse minimum
+   * carry their colour from {@link ShaftColors}, as on the screen.
+   */
+  public record Waiting(
+      String shaft, int shaftColor, List<Part> minimums, String position, String status) {
+    public Waiting {
+      minimums = List.copyOf(minimums);
+    }
+
     /** For example {@code Jade | 2l, 1t}, {@code Queue: #532}, {@code Status: registered}. */
     public List<String> lines() {
+      StringBuilder first = new StringBuilder();
+      title().forEach(part -> first.append(part.text()));
       return List.of(
-          minimums.isEmpty() ? shaft : shaft + " | " + minimums,
+          first.toString(),
           "Queue: " + (position.equals(NO_POSITION) ? position : "#" + position),
           "Status: " + status);
+    }
+
+    /** The first line in coloured parts: the shaft name, then each corpse minimum. */
+    public List<Part> title() {
+      List<Part> parts = new ArrayList<>();
+      parts.add(new Part(shaft, shaftColor));
+      for (int i = 0; i < minimums.size(); i++) {
+        parts.add(new Part(i == 0 ? " | " : ", ", SEPARATOR_COLOR));
+        parts.add(minimums.get(i));
+      }
+      return List.copyOf(parts);
     }
   }
 
@@ -39,22 +66,26 @@ public final class QueueHud {
     List<Waiting> result = new ArrayList<>();
     for (ShaftChoice choice : ShaftChoice.all()) {
       if (choice.waiting(form)) {
-        String minimums = choice.isGemOre() ? minimums(form, choice.family()) : "";
-        result.add(new Waiting(choice.name(), minimums, NO_POSITION, REGISTERED));
+        List<Part> minimums = choice.isGemOre() ? minimums(form, choice.family()) : List.of();
+        result.add(
+            new Waiting(choice.name(), ShaftColors.of(choice), minimums, NO_POSITION, REGISTERED));
       }
     }
     return List.copyOf(result);
   }
 
-  /** Non-zero corpse minimums as count and first letter, for example {@code 2l, 1t}. */
-  static String minimums(RegistrationForm form, String family) {
-    List<String> parts = new ArrayList<>();
+  /** Non-zero corpse minimums as count and first letter, for example {@code 2l} and {@code 1t}. */
+  static List<Part> minimums(RegistrationForm form, String family) {
+    List<Part> parts = new ArrayList<>();
     for (CorpseType corpse : RegistrationForm.minimumCorpseTypes()) {
       int count = form.minimum(family, corpse);
       if (count > 0) {
-        parts.add(count + corpse.displayName().substring(0, 1).toLowerCase(Locale.ROOT));
+        parts.add(
+            new Part(
+                count + corpse.displayName().substring(0, 1).toLowerCase(Locale.ROOT),
+                ShaftColors.of(corpse)));
       }
     }
-    return String.join(", ", parts);
+    return parts;
   }
 }

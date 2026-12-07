@@ -30,7 +30,8 @@ public final class ShaftColors {
           Map.entry("Umber", 0xB87333),
           Map.entry("Tungsten", 0x9AA3AD),
           Map.entry("Vanguard", 0x55FFFF),
-          Map.entry("Littlefoot's Den", 0x55FF55));
+          // Littlefoot is Bigfoot's little brother: the tan of his fur.
+          Map.entry("Littlefoot's Den", 0xD2A679));
 
   private ShaftColors() {}
 
