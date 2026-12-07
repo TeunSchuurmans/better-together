@@ -37,6 +37,7 @@ public class DumpCommandGameTest implements FabricClientGameTest {
       context.waitFor(client -> log.contains("Entered Onyx 1 mineshaft"), 100);
 
       ChatRecorder.clear();
+      log.clear();
       for (String command : MOD_COMMANDS) {
         context.runOnClient(client -> client.player.connection.sendCommand(command));
         context.waitTicks(5);
@@ -45,6 +46,13 @@ public class DumpCommandGameTest implements FabricClientGameTest {
         }
       }
       context.waitTicks(20);
+      // The dump lands in the player's own chat, which the client also writes to its log.
+      for (String expected :
+          List.of("Shaft code: ONYX_1", "Parsed type: Onyx 1 (gem/ore)", "Umber 1 · Tungsten 1")) {
+        if (!log.anyContains(expected)) {
+          throw new AssertionError("Dump output is missing '" + expected + "'");
+        }
+      }
       if (!ChatRecorder.sent().isEmpty()) {
         throw new AssertionError(
             "Better Together commands reached the server: " + ChatRecorder.sent());
