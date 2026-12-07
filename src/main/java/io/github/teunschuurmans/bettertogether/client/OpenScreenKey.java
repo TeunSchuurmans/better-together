@@ -7,11 +7,13 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 
-/** A key (unbound by default) that opens the Better Together screen (US-08). */
+/**
+ * A key (J by default, changeable under Controls) that opens the Better Together screen (US-08).
+ *
+ * <p>Not unbound: a key code of -1 with the keyboard type made Minecraft 26.3 read past its key
+ * state buffer when it updates all keys (IndexOutOfBoundsException in InputConstants.isKeyDown).
+ */
 final class OpenScreenKey {
-  /** GLFW's "unknown key": the player picks a key under Controls. */
-  private static final int UNBOUND = -1;
-
   private final KeyMapping key;
   private final ApiService api;
 
@@ -22,7 +24,7 @@ final class OpenScreenKey {
             new KeyMapping(
                 "key.bettertogether.open",
                 InputConstants.Type.KEYBOARD,
-                UNBOUND,
+                InputConstants.KEY_J,
                 KeyMapping.Category.register(
                     Identifier.fromNamespaceAndPath(BetterTogetherClient.MOD_ID, "main"))));
   }
