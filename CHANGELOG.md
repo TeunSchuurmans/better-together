@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.4.0](https://github.com/TeunSchuurmans/better-together/compare/v0.3.0...v0.4.0) (2026-12-07)
+
+
+### Features
+
+* **hud:** show status messages in chat, drop the shaft HUD, let the HUD switch hide the queue HUD ([#56](https://github.com/TeunSchuurmans/better-together/issues/56)) ([aaedde5](https://github.com/TeunSchuurmans/better-together/commit/aaedde5b90ec6001f58730d4e63c1f1c39d8bcf2))
+* **registration:** colour shaft names and corpse counts, right-click to lower, Save and quit ([#57](https://github.com/TeunSchuurmans/better-together/issues/57)) ([b198736](https://github.com/TeunSchuurmans/better-together/commit/b198736d4b571d11232805b596152778a4fe5dd2))
+* **registration:** no corpse minimums for ore shafts ([#58](https://github.com/TeunSchuurmans/better-together/issues/58)) ([1292458](https://github.com/TeunSchuurmans/better-together/commit/12924586a9f156ae5b4a2fa1b451c7b796b0109d))
+
 ## [0.3.0](https://github.com/TeunSchuurmans/better-together/compare/v0.2.0...v0.3.0) (2026-12-07)
 
 
