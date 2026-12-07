@@ -1,0 +1,58 @@
+package io.github.teunschuurmans.bettertogether.gametest;
+
+import java.util.List;
+import java.util.Properties;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerConnection;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerContext;
+
+/**
+ * Scenario S4 of the test bed (US-04) and the "never sends chat or commands" safety rule: the mod's
+ * own {@code /bettertogether} commands run on the client only, and the mock server receives nothing
+ * from them. A plain {@code /help} proves the recorder does see what really reaches the server.
+ */
+@SuppressWarnings("UnstableApiUsage")
+public class DumpCommandGameTest implements FabricClientGameTest {
+  private static final List<String> MOD_COMMANDS =
+      List.of(
+          "bettertogether dump",
+          "bettertogether status",
+          "bettertogether hud off",
+          "bettertogether hud on",
+          "bettertogether hud move 4 60");
+
+  @Override
+  public void runTest(ClientGameTestContext context) {
+    Properties properties = new Properties();
+    properties.setProperty("online-mode", "false");
+
+    try (TestDedicatedServerContext server = context.worldBuilder().createServer(properties);
+        TestDedicatedServerConnection connection = server.connect();
+        LogCapture log = LogCapture.attach()) {
+      connection.waitForChunksRender();
+      MockHypixel hypixel = new MockHypixel(server);
+      hypixel.showSidebar(Fixtures.lines("scoreboard/onyx-1.txt"));
+      hypixel.showTabList(Fixtures.lines("tablist/jasper-1.txt"));
+      context.waitFor(client -> log.contains("Entered Onyx 1 mineshaft"), 100);
+
+      ChatRecorder.clear();
+      for (String command : MOD_COMMANDS) {
+        context.runOnClient(client -> client.player.connection.sendCommand(command));
+        context.waitTicks(5);
+        if (command.endsWith("dump")) {
+          context.takeScreenshot("dump-command");
+        }
+      }
+      context.waitTicks(20);
+      if (!ChatRecorder.sent().isEmpty()) {
+        throw new AssertionError(
+            "Better Together commands reached the server: " + ChatRecorder.sent());
+      }
+
+      // Positive control: a command the mod doesn't own does reach the server and is recorded.
+      context.runOnClient(client -> client.player.connection.sendCommand("help"));
+      context.waitFor(client -> ChatRecorder.sent().contains("/help"), 100);
+    }
+  }
+}

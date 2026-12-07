@@ -9,11 +9,15 @@
 	"entrypoints": {
 		"fabric-client-gametest": [
 			"io.github.teunschuurmans.bettertogether.gametest.DedicatedServerJoinGameTest",
-			"io.github.teunschuurmans.bettertogether.gametest.MineshaftDetectionGameTest"
+			"io.github.teunschuurmans.bettertogether.gametest.MineshaftDetectionGameTest",
+			"io.github.teunschuurmans.bettertogether.gametest.DumpCommandGameTest"
 		]
 	},
 	"depends": {
 		"bettertogether": "*",
 		"fabric-api": "*"
-	}
+	},
+	"mixins": [
+		"bettertogether-gametest.mixins.json"
+	]
 }

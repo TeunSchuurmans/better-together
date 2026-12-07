@@ -36,8 +36,16 @@ public class MineshaftDetectionGameTest implements FabricClientGameTest {
       connection.waitForChunksRender();
       MockHypixel hypixel = new MockHypixel(server);
 
+      ChatRecorder.clear();
+
       walkThroughShafts(context, hypixel, log);
       countCorpses(context, hypixel, log);
+
+      // Safety rule: detecting shafts and corpses never makes the mod send chat or commands.
+      context.waitTicks(20);
+      if (!ChatRecorder.sent().isEmpty()) {
+        throw new AssertionError("The mod sent chat or commands: " + ChatRecorder.sent());
+      }
     }
   }
 
