@@ -34,6 +34,10 @@ Better Together connects players who want a shaft with players who find one:
   the server URL. Done sends your list to the Better Together server; Cancel forgets the changes.
   With [Mod Menu](https://modrinth.com/mod/modmenu) installed, clicking Better Together there opens
   the same screen.
+- **Queue HUD.** While you wait for shafts, a small panel on the left shows one block per shaft,
+  for example `Jade | 2l, 1t`, `Queue: -`, `Status: registered`. It is always on while you wait,
+  in and outside shafts. The queue position and statuses such as "invite pending" arrive with the
+  queue (milestone M3).
 - **Login.** When you join Hypixel, the mod logs you in to the Better Together server with
   Mojang's standard server check. `/bettertogether login` retries by hand and
   `/bettertogether status` shows whether you're connected. If the server is down you see

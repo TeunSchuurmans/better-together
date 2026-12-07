@@ -36,12 +36,13 @@ final class BetterTogetherCommands {
                           context
                               .getSource()
                               .sendFeedback(Component.literal("Logging in to Better Together..."));
-                          api.submit(
-                              a -> a.login(),
-                              player ->
-                                  api.tell(
-                                      "Logged in to Better Together as " + player.name(),
-                                      ApiService.GREEN));
+                          api.loginAndLoad()
+                              .thenRun(
+                                  () ->
+                                      api.tell(
+                                          "Logged in to Better Together as "
+                                              + api.api().player().name(),
+                                          ApiService.GREEN));
                           return 1;
                         }))
             .then(
