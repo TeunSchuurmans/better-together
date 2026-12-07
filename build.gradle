@@ -88,6 +88,15 @@ fabricApi {
 	}
 }
 
+// The mock Hypixel server shows the same captured fixtures the unit tests use.
+sourceSets {
+	gametest {
+		resources {
+			srcDir 'src/test/resources'
+		}
+	}
+}
+
 loom {
 	runs {
 		named('clientGameTest') {
@@ -108,7 +117,7 @@ def verifyJarHasNoTestCode = tasks.register('verifyJarHasNoTestCode') {
 		def leaked = []
 		new java.util.zip.ZipFile(jarFile.get().asFile).withCloseable { zip ->
 			zip.entries().each { entry ->
-				if (entry.name.contains('/gametest/')) {
+				if (entry.name.contains('/gametest/') || entry.name.contains('GameTest')) {
 					leaked << entry.name
 				}
 			}

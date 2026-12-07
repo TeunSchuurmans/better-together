@@ -1,0 +1,49 @@
+package io.github.teunschuurmans.bettertogether.gametest;
+
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.core.LogEvent;
+import org.apache.logging.log4j.core.LoggerContext;
+import org.apache.logging.log4j.core.appender.AbstractAppender;
+import org.apache.logging.log4j.core.config.Property;
+
+/**
+ * Collects log messages while a test runs, so a test can wait for the mod's own "Entered ...
+ * mineshaft" lines and check that the mod's real detector reacted, not just its parsers.
+ */
+final class LogCapture extends AbstractAppender implements AutoCloseable {
+  private final List<String> messages = new CopyOnWriteArrayList<>();
+  private final LoggerContext context;
+
+  private LogCapture(LoggerContext context) {
+    super("bettertogether-gametest", null, null, true, Property.EMPTY_ARRAY);
+    this.context = context;
+  }
+
+  static LogCapture start() {
+    LoggerContext context = (LoggerContext) LogManager.getContext(false);
+    LogCapture capture = new LogCapture(context);
+    capture.start();
+    context.getConfiguration().getRootLogger().addAppender(capture, null, null);
+    context.updateLoggers();
+    return capture;
+  }
+
+  @Override
+  public void append(LogEvent event) {
+    messages.add(event.getMessage().getFormattedMessage());
+  }
+
+  /** True when a message equal to {@code text} was logged. */
+  boolean contains(String text) {
+    return messages.contains(text);
+  }
+
+  @Override
+  public void close() {
+    context.getConfiguration().getRootLogger().removeAppender(getName());
+    context.updateLoggers();
+    stop();
+  }
+}
