@@ -2,11 +2,14 @@ package io.github.teunschuurmans.bettertogether.client;
 
 import io.github.teunschuurmans.bettertogether.BetterTogetherClient;
 import io.github.teunschuurmans.bettertogether.core.api.ApiException;
+import io.github.teunschuurmans.bettertogether.core.api.ApiModels;
 import io.github.teunschuurmans.bettertogether.core.api.BetterTogetherApi;
 import io.github.teunschuurmans.bettertogether.core.api.ConnectionStatus;
 import io.github.teunschuurmans.bettertogether.core.api.HypixelAddress;
 import io.github.teunschuurmans.bettertogether.core.api.JdkHttpTransport;
+import io.github.teunschuurmans.bettertogether.core.api.QueueHud;
 import io.github.teunschuurmans.bettertogether.core.api.RegistrationForm;
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -34,6 +37,7 @@ final class ApiService {
   private static final long NOTICE_MILLIS = 8_000;
 
   private final ConnectionStatus status = new ConnectionStatus();
+  private volatile List<QueueHud.Waiting> waiting = List.of();
   private volatile Notice notice;
   private final ExecutorService executor =
       Executors.newSingleThreadExecutor(
@@ -67,10 +71,12 @@ final class ApiService {
   void openScreen() {
     submit(
             BetterTogetherApi::registrations,
-            list ->
-                client.gui.setScreen(
-                    BetterTogetherScreen.create(
-                        client.gui.screen(), config, this, RegistrationForm.from(list))))
+            list -> {
+              remember(list);
+              client.gui.setScreen(
+                  BetterTogetherScreen.create(
+                      client.gui.screen(), config, this, RegistrationForm.from(list)));
+            })
         .exceptionally(
             e -> {
               client.execute(
@@ -96,8 +102,28 @@ final class ApiService {
       return;
     }
     if (!api.isLoggedIn() && status.mayRetry(System.currentTimeMillis())) {
-      submit(BetterTogetherApi::login, player -> {});
+      loginAndLoad();
     }
+  }
+
+  /** Logs in, then loads the registrations for the queue HUD. */
+  CompletableFuture<ApiModels.RegistrationList> loginAndLoad() {
+    return submit(
+        a -> {
+          a.login();
+          return a.registrations();
+        },
+        this::remember);
+  }
+
+  /** Keeps the player's registrations for the queue HUD; call on the render thread. */
+  void remember(ApiModels.RegistrationList list) {
+    waiting = QueueHud.from(list);
+  }
+
+  /** The shafts the player waits for, for the queue HUD; empty when not logged in. */
+  List<QueueHud.Waiting> waiting() {
+    return api.isLoggedIn() ? waiting : List.of();
   }
 
   /** A call to run in the background. */

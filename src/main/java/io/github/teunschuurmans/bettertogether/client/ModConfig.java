@@ -25,6 +25,14 @@ final class ModConfig {
   int hudY = 60;
 
   /**
+   * Queue HUD position in GUI pixels from the top-left corner, below the shaft HUD and its status
+   * line. The queue HUD has no off switch: it shows whenever the player waits for a shaft.
+   */
+  int queueHudX = 4;
+
+  int queueHudY = 104;
+
+  /**
    * Better Together server. Until the public server exists (M5) this points at a local {@code
    * docker compose} stack.
    */

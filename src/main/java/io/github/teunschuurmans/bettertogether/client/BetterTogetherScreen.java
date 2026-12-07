@@ -173,12 +173,14 @@ final class BetterTogetherScreen extends Screen {
     int queues = form.queueCount();
     api.submit(
             a -> a.saveRegistrations(list),
-            saved ->
-                api.tell(
-                    "Better Together: saved, you wait for "
-                        + queues
-                        + (queues == 1 ? " shaft type." : " shaft types."),
-                    ApiService.GREEN))
+            saved -> {
+              api.remember(saved);
+              api.tell(
+                  "Better Together: saved, you wait for "
+                      + queues
+                      + (queues == 1 ? " shaft type." : " shaft types."),
+                  ApiService.GREEN);
+            })
         .exceptionally(
             e -> {
               Throwable cause = e.getCause() == null ? e : e.getCause();
