@@ -19,6 +19,10 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
  * FakeBackend}: the mod's own API client calls Minecraft's real {@code joinServer}, which authlib
  * sends to the fake session server; the backend confirms it with {@code hasJoined}. Also checks
  * that no session token reaches the log.
+ *
+ * <p>With {@code BT_E2E_BACKEND_URL} set (the server repo's nightly full-stack run) the same steps
+ * run against the real backend in Docker, which calls this game's fake Mojang on {@code
+ * BT_E2E_MOJANG_PORT}. Steps only the fake backend can do are skipped there.
  */
 @SuppressWarnings("UnstableApiUsage")
 public class LoginGameTest implements FabricClientGameTest {
@@ -27,9 +31,13 @@ public class LoginGameTest implements FabricClientGameTest {
   public void runTest(ClientGameTestContext context) {
     FakeMojang mojang = FakeMojang.get();
     mojang.reset();
-    try (FakeBackend backend = new FakeBackend(mojang.url());
+    // Full-stack run (nightly, server repo): the real backend in Docker instead of the fake.
+    String realBackend = System.getenv("BT_E2E_BACKEND_URL");
+    boolean fullStack = realBackend != null && !realBackend.isBlank();
+    try (FakeBackend backend = fullStack ? null : new FakeBackend(mojang.url());
         LogCapture log = LogCapture.attach()) {
-      BetterTogetherApi api = context.computeOnClient(c -> GameTestLogin.api(c, backend.url()));
+      String backendUrl = fullStack ? realBackend.trim() : backend.url();
+      BetterTogetherApi api = context.computeOnClient(c -> GameTestLogin.api(c, backendUrl));
       String name = context.computeOnClient(c -> c.getUser().getName());
       String profileId =
           context.computeOnClient(c -> c.getUser().getProfileId().toString().replace("-", ""));
@@ -73,11 +81,14 @@ public class LoginGameTest implements FabricClientGameTest {
       check(saved.equals(call(() -> api.saveRegistrations(saved))), "Save did not echo the list");
       check(saved.equals(call(api::registrations)), "Registrations did not survive a reload");
 
-      // US-06: an expired session logs in again once and repeats the call.
-      backend.expireSessions();
-      check(saved.equals(call(api::registrations)), "No re-login after the session expired");
-      long logins = backend.calls().stream().filter("POST /v1/auth/login"::equals).count();
-      check(logins == 2, "Expected 2 logins after expiry, got " + logins);
+      // US-06: an expired session logs in again once and repeats the call. Only the fake can
+      // expire sessions on demand; the real backend's expiry is covered by its own tests.
+      if (!fullStack) {
+        backend.expireSessions();
+        check(saved.equals(call(api::registrations)), "No re-login after the session expired");
+        long logins = backend.calls().stream().filter("POST /v1/auth/login"::equals).count();
+        check(logins == 2, "Expected 2 logins after expiry, got " + logins);
+      }
 
       // Mojang refusing the join gives the player a clear error and no session.
       mojang.setJoinStatus(503);
@@ -90,8 +101,10 @@ public class LoginGameTest implements FabricClientGameTest {
       check(!api.isLoggedIn(), "Still logged in after a failed login");
 
       // Safety: session tokens are kept in memory only, never logged.
-      for (String token : backend.issuedTokens()) {
-        check(!log.anyContains(token), "A session token was written to the log");
+      if (!fullStack) {
+        for (String token : backend.issuedTokens()) {
+          check(!log.anyContains(token), "A session token was written to the log");
+        }
       }
     } finally {
       mojang.reset();
