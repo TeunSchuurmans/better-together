@@ -112,7 +112,15 @@ final class FakeBackend implements AutoCloseable {
     String username = request.get("username").getAsString();
     String serverId = request.get("serverId").getAsString();
     // One use per serverId, like the real server.
-    JsonObject profile = challenges.remove(serverId) ? hasJoined(username, serverId) : null;
+    if (!challenges.remove(serverId)) {
+      FakeMojang.respond(
+          exchange,
+          401,
+          "{\"error\":\"challenge_invalid\",\"message\":\"The login challenge is unknown, used or"
+              + " expired. Try again.\"}");
+      return;
+    }
+    JsonObject profile = hasJoined(username, serverId);
     if (profile == null) {
       FakeMojang.respond(exchange, 401, Fixtures.contract("error-login-failed.json"));
       return;
