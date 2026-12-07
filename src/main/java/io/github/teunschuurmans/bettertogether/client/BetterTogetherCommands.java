@@ -24,6 +24,11 @@ final class BetterTogetherCommands {
       ApiService api) {
     dispatcher.register(
         ClientCommands.literal(BetterTogetherClient.MOD_ID)
+            .executes(
+                context -> {
+                  api.openScreen();
+                  return 1;
+                })
             .then(
                 ClientCommands.literal("login")
                     .executes(

@@ -6,6 +6,7 @@ import io.github.teunschuurmans.bettertogether.core.api.BetterTogetherApi;
 import io.github.teunschuurmans.bettertogether.core.api.ConnectionStatus;
 import io.github.teunschuurmans.bettertogether.core.api.HypixelAddress;
 import io.github.teunschuurmans.bettertogether.core.api.JdkHttpTransport;
+import io.github.teunschuurmans.bettertogether.core.api.RegistrationForm;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -23,7 +24,9 @@ final class ApiService {
   private static final Logger LOGGER = LoggerFactory.getLogger(BetterTogetherClient.MOD_ID);
 
   private final Minecraft client;
-  private final BetterTogetherApi api;
+  private final ModConfig config;
+  private volatile BetterTogetherApi api;
+  private String serverUrl;
   static final int GREEN = 0xFF55FF55;
   static final int YELLOW = 0xFFFFFF55;
   static final int RED = 0xFFFF5555;
@@ -42,9 +45,40 @@ final class ApiService {
 
   ApiService(Minecraft client, ModConfig config) {
     this.client = client;
-    this.api =
+    this.config = config;
+    reconfigure(config);
+  }
+
+  /** Points the client at the configured server; a new URL means a new login. */
+  synchronized void reconfigure(ModConfig config) {
+    if (config.serverUrl.equals(serverUrl)) {
+      return;
+    }
+    serverUrl = config.serverUrl;
+    api =
         new BetterTogetherApi(
             config.serverUrl, new JdkHttpTransport(), new MinecraftSessionJoiner(client));
+  }
+
+  /**
+   * Opens the Better Together screen with the player's registrations. When they can't be loaded,
+   * the screen still opens with the settings, so a wrong server URL can be fixed there.
+   */
+  void openScreen() {
+    submit(
+            BetterTogetherApi::registrations,
+            list ->
+                client.gui.setScreen(
+                    BetterTogetherScreen.create(
+                        client.gui.screen(), config, this, RegistrationForm.from(list))))
+        .exceptionally(
+            e -> {
+              client.execute(
+                  () ->
+                      client.gui.setScreen(
+                          BetterTogetherScreen.create(client.gui.screen(), config, this, null)));
+              return null;
+            });
   }
 
   BetterTogetherApi api() {
