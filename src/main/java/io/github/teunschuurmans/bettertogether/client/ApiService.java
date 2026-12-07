@@ -9,6 +9,7 @@ import io.github.teunschuurmans.bettertogether.core.api.HypixelAddress;
 import io.github.teunschuurmans.bettertogether.core.api.JdkHttpTransport;
 import io.github.teunschuurmans.bettertogether.core.api.QueueHud;
 import io.github.teunschuurmans.bettertogether.core.api.RegistrationForm;
+import io.github.teunschuurmans.bettertogether.core.text.ChatLine;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
@@ -17,7 +18,6 @@ import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ServerData;
-import net.minecraft.network.chat.Component;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -32,10 +32,6 @@ final class ApiService {
   private final ModConfig config;
   private volatile BetterTogetherApi api;
   private String serverUrl;
-  static final int GREEN = 0xFF55FF55;
-  static final int YELLOW = 0xFFFFFF55;
-  static final int RED = 0xFFFF5555;
-  static final int WHITE = 0xFFFFFFFF;
 
   private final ConnectionStatus status = new ConnectionStatus();
   private volatile List<QueueHud.Waiting> waiting = List.of();
@@ -155,14 +151,14 @@ final class ApiService {
           try {
             T value = call.run(api);
             if (status.onSuccess()) {
-              tell("Better Together is back online.", GREEN);
+              tell(ChatLine.success().text("Back online.").build());
             }
             client.execute(() -> onSuccess.accept(value));
             result.complete(value);
           } catch (ApiException e) {
             LOGGER.info("Better Together API call failed: {}", e.code());
             if (status.onFailure(e, System.currentTimeMillis())) {
-              tell(describe(e), YELLOW);
+              tell(describe(e));
             }
             result.completeExceptionally(e);
           } catch (RuntimeException e) {
@@ -173,27 +169,20 @@ final class ApiService {
     return result;
   }
 
-  static String describe(ApiException e) {
-    if (e.isUpdateRequired()) {
-      return "Better Together: " + e.getMessage();
-    }
+  static ChatLine describe(ApiException e) {
     if (e.isOffline()) {
-      return "Better Together offline. It will retry by itself; the game keeps working.";
+      return ChatLine.info()
+          .text("Server offline. It retries by itself; the game keeps working.")
+          .build();
     }
-    return "Better Together: " + e.getMessage();
+    return ChatLine.error().text(e.getMessage()).build();
   }
 
   /**
-   * Shows a status line in the player's own chat, like command feedback. It is a local client
-   * message: nothing is sent to the server or to other players.
+   * Shows a line in the player's own chat, like command feedback. It is a local client message:
+   * nothing is sent to the server or to other players.
    */
-  void tell(String message, int color) {
-    client.execute(
-        () ->
-            client
-                .gui
-                .hud
-                .getChat()
-                .addClientSystemMessage(Component.literal(message).withColor(color & 0xFFFFFF)));
+  void tell(ChatLine line) {
+    Chat.show(client, line);
   }
 }

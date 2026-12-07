@@ -9,8 +9,9 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerCon
 
 /**
  * Scenario S4 of the test bed (US-04) and the "never sends chat or commands" safety rule: the mod's
- * own {@code /bettertogether} commands run on the client only, and the mock server receives nothing
- * from them. A plain {@code /help} proves the recorder does see what really reaches the server.
+ * own {@code /bettertogether} and {@code /bt} commands run on the client only, and the mock server
+ * receives nothing from them. A plain {@code /help} proves the recorder does see what really
+ * reaches the server.
  */
 @SuppressWarnings("UnstableApiUsage")
 public class DumpCommandGameTest implements FabricClientGameTest {
@@ -51,6 +52,24 @@ public class DumpCommandGameTest implements FabricClientGameTest {
           List.of("Shaft code: ONYX_1", "Parsed type: Onyx 1 (gem/ore)", "Umber 1 · Tungsten 1")) {
         if (!log.anyContains(expected)) {
           throw new AssertionError("Dump output is missing '" + expected + "'");
+        }
+      }
+      if (log.anyContains("queue HUD moved") || log.anyContains("queue HUD on")) {
+        throw new AssertionError("HUD commands still print a message");
+      }
+
+      // The short /bt alias runs the same commands, and messages carry the prefix.
+      log.clear();
+      for (String command : List.of("bt status", "bt dump")) {
+        context.runOnClient(client -> client.player.connection.sendCommand(command));
+        context.waitTicks(5);
+      }
+      context.waitTicks(20);
+      context.takeScreenshot("chat-prefix");
+      for (String expected :
+          List.of("[BetterTogether] Better Together dump", "[BetterTogether] Status: ")) {
+        if (!log.anyContains(expected)) {
+          throw new AssertionError("Chat is missing '" + expected + "'");
         }
       }
       if (!ChatRecorder.sent().isEmpty()) {

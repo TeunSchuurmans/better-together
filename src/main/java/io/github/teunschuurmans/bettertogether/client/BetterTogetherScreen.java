@@ -4,6 +4,7 @@ import io.github.teunschuurmans.bettertogether.core.api.ApiException;
 import io.github.teunschuurmans.bettertogether.core.api.ApiModels;
 import io.github.teunschuurmans.bettertogether.core.api.RegistrationForm;
 import io.github.teunschuurmans.bettertogether.core.api.ShaftChoice;
+import io.github.teunschuurmans.bettertogether.core.text.ChatLine;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -22,6 +23,7 @@ final class BetterTogetherScreen extends Screen {
   private static final int BUTTON_HEIGHT = 20;
   private static final int LIST_TOP = 48;
   private static final int FOOTER = 36;
+  private static final int YELLOW = 0xFFFFFF55;
 
   private final Screen parent;
   private final ModConfig config;
@@ -141,10 +143,10 @@ final class BetterTogetherScreen extends Screen {
             graphics,
             "Could not load your shafts. Check the server URL, then open this screen again.",
             LIST_TOP + 90,
-            ApiService.YELLOW);
+            YELLOW);
       }
     } else if (form == null) {
-      centered(graphics, "Could not load your shafts.", LIST_TOP + 20, ApiService.YELLOW);
+      centered(graphics, "Could not load your shafts.", LIST_TOP + 20, YELLOW);
     }
   }
 
@@ -170,22 +172,12 @@ final class BetterTogetherScreen extends Screen {
 
   private static void save(ApiService api, RegistrationForm form) {
     ApiModels.RegistrationList list = form.toList();
-    int queues = form.queueCount();
-    api.submit(
-            a -> a.saveRegistrations(list),
-            saved -> {
-              api.remember(saved);
-              api.tell(
-                  "Better Together: saved, you wait for "
-                      + queues
-                      + (queues == 1 ? " shaft type." : " shaft types."),
-                  ApiService.GREEN);
-            })
+    api.submit(a -> a.saveRegistrations(list), api::remember)
         .exceptionally(
             e -> {
               Throwable cause = e.getCause() == null ? e : e.getCause();
               if (cause instanceof ApiException apiError && !apiError.isOffline()) {
-                api.tell("Better Together: not saved. " + apiError.getMessage(), ApiService.RED);
+                api.tell(ChatLine.error().text("Not saved. " + apiError.getMessage()).build());
               }
               return null;
             });
