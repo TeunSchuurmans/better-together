@@ -66,7 +66,8 @@ public class DumpCommandGameTest implements FabricClientGameTest {
       context.waitTicks(20);
       context.takeScreenshot("chat-prefix");
       for (String expected :
-          List.of("[BetterTogether] Better Together dump", "[BetterTogether] Status: ")) {
+          List.of(
+              "[\uE000 BetterTogether] Better Together dump", "[\uE000 BetterTogether] Status: ")) {
         if (!log.anyContains(expected)) {
           throw new AssertionError("Chat is missing '" + expected + "'");
         }

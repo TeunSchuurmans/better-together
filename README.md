@@ -40,7 +40,7 @@ Better Together connects players who want a shaft with players who find one:
   place when you resize the window or change the GUI scale.
 - **Messages.** Better Together only writes to your chat when it matters: errors (not saved,
   server offline, update required), back online, and the output of commands you type. Each line
-  starts with a crossed-pickaxes icon and `[BetterTogether]`. They are local: nothing is sent to
+  starts with `[BetterTogether]` with a crossed-pickaxes icon inside the brackets. They are local: nothing is sent to
   the server or to other players.
 - **Short command.** `/bt` works everywhere `/bettertogether` does, for example `/bt dump`.
 - **Login.** When you join Hypixel, the mod logs you in to the Better Together server with
