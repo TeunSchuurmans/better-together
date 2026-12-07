@@ -2,10 +2,10 @@ package io.github.teunschuurmans.bettertogether.client;
 
 import io.github.teunschuurmans.bettertogether.core.api.RegistrationForm;
 import io.github.teunschuurmans.bettertogether.core.api.ShaftChoice;
+import io.github.teunschuurmans.bettertogether.core.api.ShaftIcon;
 import io.github.teunschuurmans.bettertogether.core.shaft.CorpseType;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -16,6 +16,7 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.CommonColors;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * The scrolling list of shafts: a header per section (crystal, gemstone, ore, misc), then one row
@@ -23,9 +24,10 @@ import net.minecraft.util.CommonColors;
  */
 final class ShaftList extends ContainerObjectSelectionList<ShaftList.Row> {
   private static final int ROW_HEIGHT = 24;
-  private static final int ROW_WIDTH = 330;
+  private static final int ROW_WIDTH = 340;
   private static final int TOGGLE_WIDTH = 64;
-  private static final int CORPSE_WIDTH = 34;
+  private static final int CORPSE_WIDTH = 22;
+  private static final int ICON = 16;
   private static final int GOLD = 0xFFFFAA00;
 
   private final Minecraft client;
@@ -95,6 +97,8 @@ final class ShaftList extends ContainerObjectSelectionList<ShaftList.Row> {
     private final Button toggle;
     private final List<CorpseType> corpses;
     private final List<Button> corpseButtons = new ArrayList<>();
+    private final ItemStack icon;
+    private final List<ItemStack> corpseIcons = new ArrayList<>();
 
     ShaftRow(RegistrationForm form, ShaftChoice choice) {
       this.form = form;
@@ -109,7 +113,9 @@ final class ShaftList extends ContainerObjectSelectionList<ShaftList.Row> {
               .size(TOGGLE_WIDTH, 20)
               .build();
       this.corpses = choice.takesMinimums() ? RegistrationForm.minimumCorpseTypes() : List.of();
+      this.icon = IconStacks.create(client, ShaftIcon.of(choice));
       for (CorpseType corpse : corpses) {
+        corpseIcons.add(IconStacks.create(client, ShaftIcon.of(corpse)));
         corpseButtons.add(
             Button.builder(
                     Component.empty(),
@@ -147,10 +153,7 @@ final class ShaftList extends ContainerObjectSelectionList<ShaftList.Row> {
         CorpseType corpse = corpses.get(i);
         Button button = corpseButtons.get(i);
         button.visible = waiting;
-        button.setMessage(
-            Component.literal(
-                form.minimum(choice.family(), corpse)
-                    + corpse.displayName().substring(0, 1).toLowerCase(Locale.ROOT)));
+        button.setMessage(Component.literal(String.valueOf(form.minimum(choice.family(), corpse))));
       }
     }
 
@@ -158,6 +161,10 @@ final class ShaftList extends ContainerObjectSelectionList<ShaftList.Row> {
     public void extractContent(
         GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float delta) {
       int y = getY() + (getHeight() - 20) / 2;
+      int iconY = getY() + (getHeight() - ICON) / 2;
+      if (icon != null) {
+        graphics.fakeItem(icon, getX() + 2, iconY);
+      }
       graphics.text(
           client.font,
           choice.name(),
@@ -175,6 +182,12 @@ final class ShaftList extends ContainerObjectSelectionList<ShaftList.Row> {
         button.setX(x);
         button.setY(y);
         button.extractRenderState(graphics, mouseX, mouseY, delta);
+        x -= ICON + 1;
+        ItemStack corpseIcon = corpseIcons.get(i);
+        if (button.visible && corpseIcon != null) {
+          graphics.fakeItem(corpseIcon, x, iconY);
+        }
+        x -= 3;
       }
     }
 
