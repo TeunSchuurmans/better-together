@@ -34,6 +34,22 @@ public class LoginGameTest implements FabricClientGameTest {
       String profileId =
           context.computeOnClient(c -> c.getUser().getProfileId().toString().replace("-", ""));
 
+      // Minecraft's own auth library reaches the fake (fails here with the real cause if not).
+      context.runOnClient(
+          c -> {
+            try {
+              c.services()
+                  .sessionService()
+                  .joinServer(c.getUser().getProfileId(), c.getUser().getAccessToken(), "probe");
+            } catch (Exception e) {
+              throw new AssertionError("Minecraft's joinServer did not reach the fake Mojang", e);
+            }
+          });
+      check(
+          mojang.joins().size() == 1 && mojang.joins().get(0).serverId().equals("probe"),
+          "The fake Mojang did not see the probe join: " + mojang.joins());
+      mojang.reset();
+
       // US-05: challenge, Minecraft's joinServer through authlib, then login.
       Player player = call(api::login);
       check(name.equals(player.name()), "Logged in as " + player.name() + ", expected " + name);

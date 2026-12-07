@@ -6,6 +6,7 @@ import com.google.gson.JsonParser;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
@@ -18,13 +19,17 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * A fake Mojang session server for game tests: answers Minecraft's {@code join} and the backend's
- * {@code hasJoined} the way Mojang does, on localhost. The game is pointed at it with authlib's own
- * {@code minecraft.api.*} system properties before it starts (see {@link MockMojangPreLaunch}), so
- * the mod's login code runs unchanged.
+ * {@code hasJoined} the way Mojang does, on localhost. It also serves a copy of Mojang's discovery
+ * document with every URL pointing here; the game reads it through authlib's own {@code
+ * minecraft.api.discovery.host} property, set before it starts (see {@link MockMojangPreLaunch}),
+ * so the mod's login code runs unchanged.
  *
  * <p>The access token in a join request is never read or kept: only the profile id and serverId.
  */
 public final class FakeMojang implements AutoCloseable {
+  /** Where Minecraft 26.3 reads its list of Mojang service URLs from. */
+  static final String DISCOVERY_PATH = "/discovery/minecraft/client";
+
   private static volatile FakeMojang instance;
 
   private final HttpServer server;
@@ -38,6 +43,7 @@ public final class FakeMojang implements AutoCloseable {
     server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
     server.createContext("/session/minecraft/join", this::join);
     server.createContext("/session/minecraft/hasJoined", this::hasJoined);
+    server.createContext(DISCOVERY_PATH, this::discovery);
     server.createContext("/", exchange -> respond(exchange, 404, ""));
     server.start();
   }
@@ -82,6 +88,21 @@ public final class FakeMojang implements AutoCloseable {
   /** Makes {@code join} answer with this status, for example 503 for "Mojang is down". */
   public void setJoinStatus(int status) {
     joinStatus = status;
+  }
+
+  /** The discovery document URL to give Minecraft. */
+  public String discoveryUrl() {
+    return url() + DISCOVERY_PATH;
+  }
+
+  /** Mojang's discovery document with every service URL pointing at this fake. */
+  private void discovery(HttpExchange exchange) throws IOException {
+    String template;
+    try (InputStream in =
+        FakeMojang.class.getClassLoader().getResourceAsStream("fake-mojang/discovery.json")) {
+      template = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+    }
+    respond(exchange, 200, template.replace("${base}", url()));
   }
 
   private void join(HttpExchange exchange) throws IOException {

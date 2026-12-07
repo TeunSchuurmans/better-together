@@ -1,0 +1,51 @@
+{
+  "environment": "prod",
+  "product": "minecraft",
+  "discovery": {
+    "authentication": {
+      "endpoints": {
+        "getPublicKeys": { "uri": "${base}/publickeys" },
+        "loginXbox": { "uri": "${base}/authentication/login_with_xbox" }
+      }
+    },
+    "session": {
+      "endpoints": {
+        "getProfileById": { "uri": "${base}/session/minecraft/profile/{profileId}" },
+        "verify": { "uri": "${base}/session/minecraft/hasJoined" },
+        "join": { "uri": "${base}/session/minecraft/join" }
+      }
+    },
+    "player": {
+      "endpoints": {
+        "updatePresence": { "uri": "${base}/presence" },
+        "sendReport": { "uri": "${base}/player/report" },
+        "getAttributes": { "uri": "${base}/player/attributes" },
+        "getFriends": { "uri": "${base}/friends" },
+        "getCertificates": { "uri": "${base}/player/certificates" },
+        "updateAttributes": { "uri": "${base}/player/attributes" },
+        "updateFriends": { "uri": "${base}/friends" },
+        "getBlocklist": { "uri": "${base}/privacy/blocklist" }
+      }
+    },
+    "profiles": {
+      "endpoints": {
+        "getManyByName": { "uri": "${base}/profiles/minecraft" },
+        "getByName": { "uri": "${base}/users/profiles/minecraft/{name}" },
+        "getTexture": {
+          "validUris": ["${base}/texture/{textureId}", "${base}/texture/{textureId}"]
+        }
+      }
+    },
+    "telemetry": {
+      "endpoints": {
+        "sendEvents": { "uri": "${base}/events" }
+      }
+    },
+    "signaling": {
+      "endpoints": {
+        "getConfiguration": { "uri": "${base}/signaling/configuration/java" },
+        "connect": { "uri": "{signalingUri}/ws/v1.0/messaging/connect/java" }
+      }
+    }
+  }
+}
