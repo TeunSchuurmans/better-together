@@ -19,8 +19,14 @@ import java.util.Set;
  * or ore; to change the minimums the player edits that entry.
  */
 public final class RegistrationForm {
-  /** Highest minimum the screen offers per corpse type. */
-  public static final int MAX_MINIMUM = 5;
+  /** Highest minimum per corpse type. */
+  public static final int MAX_MINIMUM = 4;
+
+  /** Highest sum of all corpse minimums of one request. */
+  public static final int MAX_TOTAL_MINIMUM = 4;
+
+  /** Littlefoot's Den has no corpse minimums. */
+  private static final String LITTLEFOOTS_DEN = ShaftType.LITTLEFOOTS_DEN.family();
 
   private boolean vanguard;
   private final Set<ShaftType> crystals = EnumSet.noneOf(ShaftType.class);
@@ -63,9 +69,31 @@ public final class RegistrationForm {
   }
 
   /**
+   * The corpse types a player can set a minimum for: every type except Vanguard, which is never
+   * asked for.
+   */
+  public static List<CorpseType> minimumCorpseTypes() {
+    List<CorpseType> types = new ArrayList<>();
+    for (CorpseType corpse : CorpseType.values()) {
+      if (corpse != CorpseType.VANGUARD) {
+        types.add(corpse);
+      }
+    }
+    return types;
+  }
+
+  /** Whether a gem/ore family takes corpse minimums; false for Littlefoot's Den. */
+  public static boolean takesMinimums(String family) {
+    typesOfFamily(family);
+    return !family.equals(LITTLEFOOTS_DEN);
+  }
+
+  /**
    * Fills a form from the server's list. Any gem/ore type turns on its whole family. When the
    * server holds different minimums for types of one family (saved before families existed), the
    * highest minimum per corpse type wins, so the player never gets a shaft below what they asked.
+   * Minimums the current rules do not allow (Vanguard, Littlefoot's Den, above the limits) are
+   * clamped by {@link #setMinimum}.
    */
   public static RegistrationForm from(ApiModels.RegistrationList list) {
     RegistrationForm form = new RegistrationForm();
@@ -176,16 +204,34 @@ public final class RegistrationForm {
   }
 
   /**
-   * Sets a corpse minimum, clamped to 0..{@link #MAX_MINIMUM}. Has no effect unless the player
-   * waits for this family, so the screen can show sliders for every family without registering
-   * them.
+   * Sets a corpse minimum, clamped to 0..{@link #MAX_MINIMUM} and so that all minimums of the
+   * family add up to at most {@link #MAX_TOTAL_MINIMUM}. Has no effect unless the player waits for
+   * this family, for Vanguard corpses, or for Littlefoot's Den, so the screen can show controls for
+   * every family without registering them.
    */
   public void setMinimum(String family, CorpseType corpse, int count) {
-    typesOfFamily(family);
+    if (!takesMinimums(family) || corpse == CorpseType.VANGUARD) {
+      return;
+    }
     Map<CorpseType, Integer> minimums = gemOre.get(family);
     if (minimums != null) {
-      minimums.put(corpse, Math.clamp(count, 0, MAX_MINIMUM));
+      int others = total(family) - minimum(family, corpse);
+      minimums.put(corpse, Math.clamp(count, 0, Math.min(MAX_MINIMUM, MAX_TOTAL_MINIMUM - others)));
     }
+  }
+
+  /** Sum of all corpse minimums of a family, 0 when the player does not wait for it. */
+  public int total(String family) {
+    Map<CorpseType, Integer> minimums = gemOre.get(family);
+    return minimums == null ? 0 : minimums.values().stream().mapToInt(Integer::intValue).sum();
+  }
+
+  /** The highest value {@link #setMinimum} would accept for this corpse type right now. */
+  public int maxMinimum(String family, CorpseType corpse) {
+    if (!takesMinimums(family) || corpse == CorpseType.VANGUARD) {
+      return 0;
+    }
+    return Math.min(MAX_MINIMUM, MAX_TOTAL_MINIMUM - (total(family) - minimum(family, corpse)));
   }
 
   /** Number of queues this form puts the player in, for the save message. */

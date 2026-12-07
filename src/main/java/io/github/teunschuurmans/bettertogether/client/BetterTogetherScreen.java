@@ -108,7 +108,7 @@ final class BetterTogetherScreen {
             .tooltip(
                 Component.literal(
                     "The finder invites 1 player, who mines the shaft alone. Set the minimum"
-                        + " corpses you want; 0 means any."));
+                        + " corpses you want (at most 4 in total); 0 means any."));
     for (String family : RegistrationForm.gemOreFamilies()) {
       OptionGroup.Builder group =
           OptionGroup.createBuilder().name(Component.literal(family)).collapsed(true);
@@ -119,13 +119,21 @@ final class BetterTogetherScreen {
               .binding(false, () -> form.waiting(family), value -> form.setWaiting(family, value))
               .controller(TickBoxControllerBuilder::create)
               .build());
-      for (CorpseType corpse : CorpseType.values()) {
+      List<CorpseType> corpses =
+          RegistrationForm.takesMinimums(family)
+              ? RegistrationForm.minimumCorpseTypes()
+              : List.of();
+      for (CorpseType corpse : corpses) {
         group.option(
             Option.<Integer>createBuilder()
                 .name(Component.literal("Minimum " + corpse.displayName() + " corpses"))
                 .description(
                     OptionDescription.of(
-                        Component.literal("Only counts while you wait for this shaft.")))
+                        Component.literal(
+                            "Only counts while you wait for this shaft. All minimums together"
+                                + " can be at most "
+                                + RegistrationForm.MAX_TOTAL_MINIMUM
+                                + ".")))
                 .binding(
                     0,
                     () -> form.minimum(family, corpse),
