@@ -13,9 +13,10 @@ import java.util.Set;
 
 /**
  * What the registration screen edits (US-07, US-08): Vanguard on or off, a set of crystal types,
- * and per gem/ore shaft type whether the player waits for it and the corpse minimums. Each gem/ore
- * type has exactly one entry, so the screen can never produce two requests for the same type; to
- * change the minimums the player edits that entry.
+ * and per gem/ore family whether the player waits for it and the corpse minimums. A family is one
+ * gem or ore (Jade covers Jade 1 and Jade 2) and is sent as one request with all its shaft types.
+ * Each family has exactly one entry, so the screen can never produce two requests for the same gem
+ * or ore; to change the minimums the player edits that entry.
  */
 public final class RegistrationForm {
   /** Highest minimum the screen offers per corpse type. */
@@ -23,7 +24,7 @@ public final class RegistrationForm {
 
   private boolean vanguard;
   private final Set<ShaftType> crystals = EnumSet.noneOf(ShaftType.class);
-  private final Map<ShaftType, Map<CorpseType, Integer>> gemOre = new EnumMap<>(ShaftType.class);
+  private final Map<String, Map<CorpseType, Integer>> gemOre = new LinkedHashMap<>();
 
   /** Shaft types of one category, in enum order. */
   public static List<ShaftType> typesOf(ShaftCategory category) {
@@ -36,7 +37,36 @@ public final class RegistrationForm {
     return types;
   }
 
-  /** Fills a form from the server's list. A gem/ore request for several types is split per type. */
+  /** Gem/ore families in enum order, such as "Topaz", "Jade", "Titanium". */
+  public static List<String> gemOreFamilies() {
+    List<String> families = new ArrayList<>();
+    for (ShaftType type : typesOf(ShaftCategory.GEMSTONE_ORE)) {
+      if (!families.contains(type.family())) {
+        families.add(type.family());
+      }
+    }
+    return families;
+  }
+
+  /** The gem/ore shaft types of one family, in enum order; Jade gives JADE_1 and JADE_2. */
+  public static List<ShaftType> typesOfFamily(String family) {
+    List<ShaftType> types = new ArrayList<>();
+    for (ShaftType type : typesOf(ShaftCategory.GEMSTONE_ORE)) {
+      if (type.family().equals(family)) {
+        types.add(type);
+      }
+    }
+    if (types.isEmpty()) {
+      throw new IllegalArgumentException(family + " is not a gemstone or ore family");
+    }
+    return types;
+  }
+
+  /**
+   * Fills a form from the server's list. Any gem/ore type turns on its whole family. When the
+   * server holds different minimums for types of one family (saved before families existed), the
+   * highest minimum per corpse type wins, so the player never gets a shaft below what they asked.
+   */
   public static RegistrationForm from(ApiModels.RegistrationList list) {
     RegistrationForm form = new RegistrationForm();
     if (list == null || list.registrations() == null) {
@@ -54,13 +84,15 @@ public final class RegistrationForm {
           case VANGUARD -> form.vanguard = true;
           case CRYSTAL -> form.crystals.add(type);
           case GEMSTONE_ORE -> {
-            form.setWaiting(type, true);
+            String family = type.family();
+            form.setWaiting(family, true);
             if (r.minCorpses() != null) {
               r.minCorpses()
                   .forEach(
                       (corpse, count) -> {
                         if (corpse != null && count != null) {
-                          form.setMinimum(type, corpse, count);
+                          form.setMinimum(
+                              family, corpse, Math.max(count, form.minimum(family, corpse)));
                         }
                       });
             }
@@ -73,7 +105,7 @@ public final class RegistrationForm {
 
   /**
    * The list to send: one Vanguard request, one Crystal request with all chosen crystal types, and
-   * one request per chosen gem/ore type with its non-zero minimums.
+   * one request per chosen gem/ore family with all its shaft types and its non-zero minimums.
    */
   public ApiModels.RegistrationList toList() {
     List<ApiModels.Registration> result = new ArrayList<>();
@@ -85,7 +117,7 @@ public final class RegistrationForm {
       result.add(new ApiModels.Registration(ShaftCategory.CRYSTAL, List.copyOf(crystals), null));
     }
     gemOre.forEach(
-        (type, minimums) -> {
+        (family, minimums) -> {
           Map<CorpseType, Integer> nonZero = new LinkedHashMap<>();
           minimums.forEach(
               (corpse, count) -> {
@@ -95,7 +127,9 @@ public final class RegistrationForm {
               });
           result.add(
               new ApiModels.Registration(
-                  ShaftCategory.GEMSTONE_ORE, List.of(type), nonZero.isEmpty() ? null : nonZero));
+                  ShaftCategory.GEMSTONE_ORE,
+                  typesOfFamily(family),
+                  nonZero.isEmpty() ? null : nonZero));
         });
     return new ApiModels.RegistrationList(result);
   }
@@ -121,32 +155,34 @@ public final class RegistrationForm {
     }
   }
 
-  public boolean waiting(ShaftType type) {
-    return gemOre.containsKey(type);
+  /** Whether the player waits for this gem/ore family, such as "Jade". */
+  public boolean waiting(String family) {
+    return gemOre.containsKey(family);
   }
 
-  /** Turns waiting for a gem/ore type on or off. Turning it off forgets its minimums. */
-  public void setWaiting(ShaftType type, boolean waiting) {
-    require(type, ShaftCategory.GEMSTONE_ORE);
+  /** Turns waiting for a gem/ore family on or off. Turning it off forgets its minimums. */
+  public void setWaiting(String family, boolean waiting) {
+    typesOfFamily(family);
     if (waiting) {
-      gemOre.computeIfAbsent(type, t -> new EnumMap<>(CorpseType.class));
+      gemOre.computeIfAbsent(family, f -> new EnumMap<>(CorpseType.class));
     } else {
-      gemOre.remove(type);
+      gemOre.remove(family);
     }
   }
 
-  public int minimum(ShaftType type, CorpseType corpse) {
-    Map<CorpseType, Integer> minimums = gemOre.get(type);
+  public int minimum(String family, CorpseType corpse) {
+    Map<CorpseType, Integer> minimums = gemOre.get(family);
     return minimums == null ? 0 : minimums.getOrDefault(corpse, 0);
   }
 
   /**
    * Sets a corpse minimum, clamped to 0..{@link #MAX_MINIMUM}. Has no effect unless the player
-   * waits for this type, so the screen can show sliders for every type without registering them.
+   * waits for this family, so the screen can show sliders for every family without registering
+   * them.
    */
-  public void setMinimum(ShaftType type, CorpseType corpse, int count) {
-    require(type, ShaftCategory.GEMSTONE_ORE);
-    Map<CorpseType, Integer> minimums = gemOre.get(type);
+  public void setMinimum(String family, CorpseType corpse, int count) {
+    typesOfFamily(family);
+    Map<CorpseType, Integer> minimums = gemOre.get(family);
     if (minimums != null) {
       minimums.put(corpse, Math.clamp(count, 0, MAX_MINIMUM));
     }

@@ -28,34 +28,36 @@ class RegistrationFormTest {
   }
 
   @Test
-  void buildsOneRequestPerCategoryAndOnePerGemOreType() {
+  void buildsOneRequestPerCategoryAndOnePerGemOreFamily() {
     RegistrationForm form = new RegistrationForm();
     form.setVanguard(true);
     form.setCrystal(ShaftType.RUBY_CRYSTAL, true);
     form.setCrystal(ShaftType.ONYX_CRYSTAL, true);
-    form.setWaiting(ShaftType.ONYX_1, true);
-    form.setMinimum(ShaftType.ONYX_1, CorpseType.LAPIS, 2);
-    form.setMinimum(ShaftType.ONYX_1, CorpseType.UMBER, 0);
-    form.setWaiting(ShaftType.RUBY_1, true);
+    form.setWaiting("Onyx", true);
+    form.setMinimum("Onyx", CorpseType.LAPIS, 2);
+    form.setMinimum("Onyx", CorpseType.UMBER, 0);
+    form.setWaiting("Ruby", true);
+    form.setWaiting("Titanium", true);
 
     assertEquals(
         JsonParser.parseString(
             "{\"registrations\":["
                 + "{\"category\":\"VANGUARD\",\"shaftTypes\":[\"VANGUARD\"]},"
                 + "{\"category\":\"CRYSTAL\",\"shaftTypes\":[\"RUBY_CRYSTAL\",\"ONYX_CRYSTAL\"]},"
-                + "{\"category\":\"GEMSTONE_ORE\",\"shaftTypes\":[\"RUBY_1\"]},"
-                + "{\"category\":\"GEMSTONE_ORE\",\"shaftTypes\":[\"ONYX_1\"],"
-                + "\"minCorpses\":{\"LAPIS\":2}}]}"),
+                + "{\"category\":\"GEMSTONE_ORE\",\"shaftTypes\":[\"ONYX_1\",\"ONYX_2\"],"
+                + "\"minCorpses\":{\"LAPIS\":2}},"
+                + "{\"category\":\"GEMSTONE_ORE\",\"shaftTypes\":[\"RUBY_1\",\"RUBY_2\"]},"
+                + "{\"category\":\"GEMSTONE_ORE\",\"shaftTypes\":[\"TITANIUM\"]}]}"),
         JsonParser.parseString(GSON.toJson(form.toList())));
-    assertEquals(5, form.queueCount());
+    assertEquals(6, form.queueCount());
   }
 
   @Test
   void neverSendsTheSameTypeTwice() {
     RegistrationForm form = new RegistrationForm();
-    for (ShaftType type : RegistrationForm.typesOf(ShaftCategory.GEMSTONE_ORE)) {
-      form.setWaiting(type, true);
-      form.setWaiting(type, true);
+    for (String family : RegistrationForm.gemOreFamilies()) {
+      form.setWaiting(family, true);
+      form.setWaiting(family, true);
     }
     for (ShaftType type : RegistrationForm.typesOf(ShaftCategory.CRYSTAL)) {
       form.setCrystal(type, true);
@@ -72,7 +74,7 @@ class RegistrationFormTest {
   }
 
   @Test
-  void roundTripsTheServersExampleSplittingMultiTypeRequests() {
+  void roundTripsTheServersExampleAsOneFamily() {
     ApiModels.RegistrationList server =
         new ApiModels.RegistrationList(
             List.of(
@@ -86,11 +88,47 @@ class RegistrationFormTest {
     RegistrationForm form = RegistrationForm.from(server);
 
     assertTrue(form.vanguard());
-    assertTrue(form.waiting(ShaftType.ONYX_1));
-    assertTrue(form.waiting(ShaftType.ONYX_2));
-    assertEquals(1, form.minimum(ShaftType.ONYX_2, CorpseType.TUNGSTEN));
-    assertEquals(0, form.minimum(ShaftType.ONYX_2, CorpseType.UMBER));
-    assertEquals(3, form.toList().registrations().size());
+    assertTrue(form.waiting("Onyx"));
+    assertEquals(1, form.minimum("Onyx", CorpseType.TUNGSTEN));
+    assertEquals(0, form.minimum("Onyx", CorpseType.UMBER));
+    assertEquals(server, form.toList());
+  }
+
+  @Test
+  void oldPerTypeRequestsMergeIntoTheirFamilyKeepingTheHighestMinimum() {
+    ApiModels.RegistrationList server =
+        new ApiModels.RegistrationList(
+            List.of(
+                new ApiModels.Registration(
+                    ShaftCategory.GEMSTONE_ORE,
+                    List.of(ShaftType.JADE_1),
+                    Map.of(CorpseType.LAPIS, 1, CorpseType.UMBER, 2)),
+                new ApiModels.Registration(
+                    ShaftCategory.GEMSTONE_ORE,
+                    List.of(ShaftType.JADE_2),
+                    Map.of(CorpseType.LAPIS, 3))));
+
+    RegistrationForm form = RegistrationForm.from(server);
+
+    assertEquals(1, form.queueCount());
+    assertEquals(3, form.minimum("Jade", CorpseType.LAPIS));
+    assertEquals(2, form.minimum("Jade", CorpseType.UMBER));
+    ApiModels.Registration sent = form.toList().registrations().getFirst();
+    assertEquals(List.of(ShaftType.JADE_1, ShaftType.JADE_2), sent.shaftTypes());
+  }
+
+  @Test
+  void aSingleOldTypeTurnsOnItsWholeFamily() {
+    RegistrationForm form =
+        RegistrationForm.from(
+            new ApiModels.RegistrationList(
+                List.of(
+                    new ApiModels.Registration(
+                        ShaftCategory.GEMSTONE_ORE, List.of(ShaftType.AMBER_2), null))));
+
+    assertEquals(
+        List.of(ShaftType.AMBER_1, ShaftType.AMBER_2),
+        form.toList().registrations().getFirst().shaftTypes());
   }
 
   @Test
@@ -109,27 +147,44 @@ class RegistrationFormTest {
   @Test
   void minimumsOnlyApplyWhileWaitingAndAreClamped() {
     RegistrationForm form = new RegistrationForm();
-    form.setMinimum(ShaftType.AMBER_1, CorpseType.LAPIS, 3);
-    assertFalse(form.waiting(ShaftType.AMBER_1));
-    assertEquals(0, form.minimum(ShaftType.AMBER_1, CorpseType.LAPIS));
+    form.setMinimum("Amber", CorpseType.LAPIS, 3);
+    assertFalse(form.waiting("Amber"));
+    assertEquals(0, form.minimum("Amber", CorpseType.LAPIS));
 
-    form.setWaiting(ShaftType.AMBER_1, true);
-    form.setMinimum(ShaftType.AMBER_1, CorpseType.LAPIS, 99);
-    form.setMinimum(ShaftType.AMBER_1, CorpseType.UMBER, -4);
-    assertEquals(RegistrationForm.MAX_MINIMUM, form.minimum(ShaftType.AMBER_1, CorpseType.LAPIS));
-    assertEquals(0, form.minimum(ShaftType.AMBER_1, CorpseType.UMBER));
+    form.setWaiting("Amber", true);
+    form.setMinimum("Amber", CorpseType.LAPIS, 99);
+    form.setMinimum("Amber", CorpseType.UMBER, -4);
+    assertEquals(RegistrationForm.MAX_MINIMUM, form.minimum("Amber", CorpseType.LAPIS));
+    assertEquals(0, form.minimum("Amber", CorpseType.UMBER));
 
-    form.setWaiting(ShaftType.AMBER_1, false);
-    form.setWaiting(ShaftType.AMBER_1, true);
-    assertEquals(0, form.minimum(ShaftType.AMBER_1, CorpseType.LAPIS));
+    form.setWaiting("Amber", false);
+    form.setWaiting("Amber", true);
+    assertEquals(0, form.minimum("Amber", CorpseType.LAPIS));
   }
 
   @Test
   void refusesATypeFromTheWrongCategory() {
     RegistrationForm form = new RegistrationForm();
     assertThrows(IllegalArgumentException.class, () -> form.setCrystal(ShaftType.ONYX_1, true));
+  }
+
+  @Test
+  void refusesAnUnknownFamily() {
+    RegistrationForm form = new RegistrationForm();
+    assertThrows(IllegalArgumentException.class, () -> form.setWaiting("Vanguard", true));
     assertThrows(
-        IllegalArgumentException.class, () -> form.setWaiting(ShaftType.RUBY_CRYSTAL, true));
+        IllegalArgumentException.class, () -> form.setMinimum("Ruby Crystal", CorpseType.LAPIS, 1));
+  }
+
+  @Test
+  void gemOreFamiliesGroupTheNumberedShafts() {
+    List<String> families = RegistrationForm.gemOreFamilies();
+    assertEquals(16, families.size());
+    assertEquals(List.of("Topaz", "Sapphire", "Amethyst", "Amber", "Jade"), families.subList(0, 5));
+    assertTrue(families.containsAll(List.of("Titanium", "Umber", "Tungsten", "Littlefoot's Den")));
+    assertEquals(
+        List.of(ShaftType.JADE_1, ShaftType.JADE_2), RegistrationForm.typesOfFamily("Jade"));
+    assertEquals(List.of(ShaftType.OPAL), RegistrationForm.typesOfFamily("Opal"));
   }
 
   @Test

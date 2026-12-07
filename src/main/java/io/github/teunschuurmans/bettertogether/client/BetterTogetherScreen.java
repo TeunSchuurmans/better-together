@@ -13,6 +13,8 @@ import io.github.teunschuurmans.bettertogether.core.api.RegistrationForm;
 import io.github.teunschuurmans.bettertogether.core.shaft.CorpseType;
 import io.github.teunschuurmans.bettertogether.core.shaft.ShaftCategory;
 import io.github.teunschuurmans.bettertogether.core.shaft.ShaftType;
+import java.util.List;
+import java.util.stream.Collectors;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
@@ -107,13 +109,14 @@ final class BetterTogetherScreen {
                 Component.literal(
                     "The finder invites 1 player, who mines the shaft alone. Set the minimum"
                         + " corpses you want; 0 means any."));
-    for (ShaftType type : RegistrationForm.typesOf(ShaftCategory.GEMSTONE_ORE)) {
+    for (String family : RegistrationForm.gemOreFamilies()) {
       OptionGroup.Builder group =
-          OptionGroup.createBuilder().name(Component.literal(type.displayName())).collapsed(true);
+          OptionGroup.createBuilder().name(Component.literal(family)).collapsed(true);
       group.option(
           Option.<Boolean>createBuilder()
-              .name(Component.literal("Wait for " + type.displayName()))
-              .binding(false, () -> form.waiting(type), value -> form.setWaiting(type, value))
+              .name(Component.literal("Wait for " + family))
+              .description(OptionDescription.of(Component.literal(familyHint(family))))
+              .binding(false, () -> form.waiting(family), value -> form.setWaiting(family, value))
               .controller(TickBoxControllerBuilder::create)
               .build());
       for (CorpseType corpse : CorpseType.values()) {
@@ -125,8 +128,8 @@ final class BetterTogetherScreen {
                         Component.literal("Only counts while you wait for this shaft.")))
                 .binding(
                     0,
-                    () -> form.minimum(type, corpse),
-                    value -> form.setMinimum(type, corpse, value))
+                    () -> form.minimum(family, corpse),
+                    value -> form.setMinimum(family, corpse, value))
                 .controller(
                     option ->
                         IntegerSliderControllerBuilder.create(option)
@@ -137,6 +140,17 @@ final class BetterTogetherScreen {
       category.group(group.build());
     }
     return category.build();
+  }
+
+  /** "Covers Jade 1 and Jade 2." for families with several shafts, else a plain line. */
+  private static String familyHint(String family) {
+    List<ShaftType> types = RegistrationForm.typesOfFamily(family);
+    if (types.size() == 1) {
+      return "Wait for " + family + " shafts.";
+    }
+    return "Covers "
+        + types.stream().map(ShaftType::displayName).collect(Collectors.joining(" and "))
+        + ".";
   }
 
   private static ConfigCategory settings(ModConfig config) {
