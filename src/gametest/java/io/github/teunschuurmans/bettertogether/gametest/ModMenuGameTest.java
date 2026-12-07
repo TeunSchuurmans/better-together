@@ -7,7 +7,7 @@ import net.minecraft.client.gui.screens.Screen;
 
 /**
  * Clicking Better Together in Mod Menu opens the Better Together screen: first a loading screen,
- * then the YACL screen once the registrations load or fail to load (then with only the settings).
+ * then the real screen once the registrations load or fail to load (then with only the settings).
  */
 @SuppressWarnings("UnstableApiUsage")
 public class ModMenuGameTest implements FabricClientGameTest {
@@ -18,11 +18,14 @@ public class ModMenuGameTest implements FabricClientGameTest {
           Screen parent = client.gui.screen();
           client.gui.setScreen(new ModMenuIntegration().getModConfigScreenFactory().create(parent));
         });
-    context.waitFor(client -> isYaclScreen(client.gui.screen()), 200);
+    context.waitFor(client -> isBetterTogetherScreen(client.gui.screen()), 200);
     context.takeScreenshot("mod-menu-config-screen");
   }
 
-  private static boolean isYaclScreen(Screen screen) {
-    return screen != null && screen.getClass().getName().startsWith("dev.isxander.yacl3");
+  /** The real screen, not the loading screen that shows first (both carry the mod's name). */
+  private static boolean isBetterTogetherScreen(Screen screen) {
+    return screen != null
+        && screen.getTitle().getString().equals("Better Together")
+        && !screen.getClass().getSimpleName().equals("LoadingScreen");
   }
 }
