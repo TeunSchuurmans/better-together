@@ -24,6 +24,12 @@ final class ModConfig {
 
   int hudY = 60;
 
+  /**
+   * Better Together server. Until the public server exists (M5) this points at a local {@code
+   * docker compose} stack.
+   */
+  String serverUrl = "http://localhost:8080";
+
   private static Path path() {
     return FabricLoader.getInstance().getConfigDir().resolve(BetterTogetherClient.MOD_ID + ".json");
   }

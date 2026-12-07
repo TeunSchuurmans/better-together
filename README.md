@@ -26,13 +26,25 @@ Better Together connects players who want a shaft with players who find one:
   are saved in `config/bettertogether.json`.
 - `/bettertogether dump` prints what the mod reads (scoreboard lines, detected shaft and corpses)
   to your own chat, so you can report a shaft it gets wrong. It sends nothing to Hypixel.
+- **Sign up for shafts.** `/bettertogether` (or a key you bind under Controls, "Open Better
+  Together") opens a screen where you tick the shafts you want: Vanguard, any crystal types, and
+  gemstone/ore shafts with a minimum number of Lapis, Umber, Tungsten and Vanguard corpses (0 means
+  any). Saving sends your list to the Better Together server. The same screen holds the settings.
+- **Login.** When you join Hypixel, the mod logs you in to the Better Together server with
+  Mojang's standard server check. `/bettertogether login` retries by hand and
+  `/bettertogether status` shows whether you're connected. If the server is down you see
+  "Better Together offline" once and the game keeps working. There is no public server yet, so
+  `serverUrl` in `config/bettertogether.json` points at a local test server
+  (`http://localhost:8080`).
 
 ## Fair play
 
 - **You stay in control.** The mod never sends chat messages or commands for you. Invites are
   shown as a suggestion you click yourself.
-- **Your account stays yours.** Login uses Mojang's standard server check. The mod never reads,
-  sends or stores your session token or Microsoft password.
+- **Your account stays yours.** Login uses Mojang's standard server check, the same one every
+  multiplayer server uses: Minecraft's own login code tells Mojang you're joining, and the Better
+  Together server asks Mojang to confirm. Your session token only goes from Minecraft to Mojang;
+  the mod never stores, logs or sends it anywhere else, and never sees your Microsoft password.
 - **Minimal data.** Only your Minecraft UUID and name, your sign-ups and invite events are stored.
 - **No unfair advantage.** The mod follows Hypixel's rules on allowed modifications: no automation
   and no packet tricks.
@@ -42,6 +54,8 @@ Better Together connects players who want a shaft with players who find one:
 - Minecraft Java Edition 26.3
 - [Fabric Loader](https://fabricmc.net/use/) 0.20.1 or newer
 - [Fabric API](https://modrinth.com/mod/fabric-api)
+- [YetAnotherConfigLib (YACL)](https://modrinth.com/mod/yacl) 3.9.6 or newer, for the settings
+  screen
 - Java 25 (bundled with the official Minecraft launcher)
 
 ## Installing

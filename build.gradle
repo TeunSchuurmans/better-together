@@ -14,12 +14,24 @@ base {
 
 repositories {
 	mavenCentral()
+	maven {
+		name = 'Xander (YACL)'
+		url = 'https://maven.isxander.dev/releases'
+		content { includeGroup 'dev.isxander' }
+	}
+	maven {
+		// YACL's JSON5 parser
+		name = 'Quilt'
+		url = 'https://maven.quiltmc.org/repository/release'
+		content { includeGroup 'org.quiltmc.parsers' }
+	}
 }
 
 dependencies {
 	minecraft libs.minecraft
 	implementation libs.fabric.loader
 	implementation libs.fabric.api
+	implementation libs.yacl
 
 	testImplementation platform(libs.junit.bom)
 	testImplementation libs.junit.jupiter
