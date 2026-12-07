@@ -10,8 +10,8 @@ import net.minecraft.util.CommonColors;
 
 /**
  * Draws a block per shaft the player waits for (name and corpse minimums, queue position, status),
- * stacked on a dark panel. Always shown while the player waits for something, in and outside
- * shafts; there is no off switch.
+ * stacked on a dark panel. Shown while the player waits for something, in and outside shafts,
+ * unless they turned the HUD off in the settings or with {@code /bettertogether hud off}.
  */
 final class QueueHudElement {
   private static final int LINE_HEIGHT = 10;
@@ -31,7 +31,7 @@ final class QueueHudElement {
 
   void extract(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
     List<QueueHud.Waiting> waiting = api.waiting();
-    if (waiting.isEmpty()) {
+    if (!config.hudEnabled || waiting.isEmpty()) {
       return;
     }
     Font font = Minecraft.getInstance().font;
@@ -43,8 +43,8 @@ final class QueueHudElement {
     }
     int lines = waiting.size() * 3;
     int height = lines * LINE_HEIGHT + (waiting.size() - 1) * BLOCK_GAP;
-    int x = config.queueHudX;
-    int y = config.queueHudY;
+    int x = config.hudX;
+    int y = config.hudY;
     graphics.fill(x, y, x + width + PADDING * 2, y + height + PADDING * 2 - 1, BACKGROUND);
     int lineY = y + PADDING;
     for (QueueHud.Waiting block : waiting) {

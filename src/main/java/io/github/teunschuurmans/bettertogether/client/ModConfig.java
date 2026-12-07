@@ -16,21 +16,16 @@ final class ModConfig {
   private static final Logger LOGGER = LoggerFactory.getLogger(BetterTogetherClient.MOD_ID);
   private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
-  /** Whether the shaft HUD line is shown. */
+  /** Whether the queue HUD is shown while the player waits for shafts. */
   boolean hudEnabled = true;
 
-  /** HUD position in GUI pixels from the top-left corner. Below most other mods' top-left text. */
+  /**
+   * Queue HUD position in GUI pixels from the top-left corner. Below most other mods' top-left
+   * text.
+   */
   int hudX = 4;
 
   int hudY = 60;
-
-  /**
-   * Queue HUD position in GUI pixels from the top-left corner, below the shaft HUD and its status
-   * line. The queue HUD has no off switch: it shows whenever the player waits for a shaft.
-   */
-  int queueHudX = 4;
-
-  int queueHudY = 104;
 
   /**
    * Better Together server. Until the public server exists (M5) this points at a local {@code

@@ -17,27 +17,25 @@ Better Together connects players who want a shaft with players who find one:
 
 ## What works today
 
-- **Shaft detection.** Inside a Glacite Mineshaft, a small line on the left of the screen shows the
-  shaft type and its category, for example `Onyx 1 · gem/ore`, plus the frozen corpses in the
-  shaft, for example `Corpses: Lapis 2 · Tungsten 1`. The mod reads this from the scoreboard and the
-  tab list's Frozen Corpses section; it sends nothing.
-- `/bettertogether hud off` and `/bettertogether hud on` hide or show that line, and
-  `/bettertogether hud move <x> <y>` moves it (GUI pixels from the top-left corner). The settings
-  are saved in `config/bettertogether.json`.
+- **Shaft detection.** Inside a Glacite Mineshaft the mod reads the shaft type from the scoreboard
+  and the frozen corpses from the tab list's Frozen Corpses section; it sends nothing.
 - `/bettertogether dump` prints what the mod reads (scoreboard lines, detected shaft and corpses)
   to your own chat, so you can report a shaft it gets wrong. It sends nothing to Hypixel.
 - **Sign up for shafts.** `/bettertogether` (or the J key, changeable under Controls as "Open
   Better Together") opens a screen with two tabs. **Shafts** lists every shaft under Crystal,
   Gemstone, Ore and Misc (Vanguard and Littlefoot's Den); turn on the ones you want. Gemstone
   shafts take a minimum number of Lapis, Umber and Tungsten corpses: click a corpse button to
-  raise it (at most 4 each and 4 in total, 0 means any). **Settings** holds the shaft HUD switch and
+  raise it (at most 4 each and 4 in total, 0 means any). **Settings** holds the queue HUD switch and
   the server URL. Done sends your list to the Better Together server; Cancel forgets the changes.
   With [Mod Menu](https://modrinth.com/mod/modmenu) installed, clicking Better Together there opens
   the same screen.
 - **Queue HUD.** While you wait for shafts, a small panel on the left shows one block per shaft,
-  for example `Jade | 2l, 1t`, `Queue: -`, `Status: registered`. It is always on while you wait,
-  in and outside shafts. The queue position and statuses such as "invite pending" arrive with the
-  queue (milestone M3).
+  for example `Jade | 2l, 1t`, `Queue: -`, `Status: registered`, in and outside shafts. Turn it off
+  in the settings or with `/bettertogether hud off` (`hud on` brings it back), and move it with
+  `/bettertogether hud move <x> <y>` (GUI pixels from the top-left corner). The queue position and
+  statuses such as "invite pending" arrive with the queue (milestone M3).
+- **Messages.** Better Together's notes ("saved", "offline", ...) appear as lines in your own
+  chat. They are local: nothing is sent to the server or to other players.
 - **Login.** When you join Hypixel, the mod logs you in to the Better Together server with
   Mojang's standard server check. `/bettertogether login` retries by hand and
   `/bettertogether status` shows whether you're connected. If the server is down you see

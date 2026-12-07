@@ -111,14 +111,14 @@ final class BetterTogetherCommands {
     config.hudX = x;
     config.hudY = y;
     config.save();
-    source.sendFeedback(Component.literal("Better Together HUD moved to " + x + ", " + y));
+    source.sendFeedback(Component.literal("Better Together queue HUD moved to " + x + ", " + y));
     return 1;
   }
 
   private static int setHud(FabricClientCommandSource source, ModConfig config, boolean enabled) {
     config.hudEnabled = enabled;
     config.save();
-    source.sendFeedback(Component.literal("Better Together HUD " + (enabled ? "on" : "off")));
+    source.sendFeedback(Component.literal("Better Together queue HUD " + (enabled ? "on" : "off")));
     return 1;
   }
 }

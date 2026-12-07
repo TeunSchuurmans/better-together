@@ -17,12 +17,13 @@ import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.network.chat.Component;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
  * Runs API calls on a background thread and tells the player about connection changes once, with a
- * short line on their own screen. Logs in automatically only when the player joins Hypixel.
+ * line in their own chat. Logs in automatically only when the player joins Hypixel.
  */
 final class ApiService {
   private static final Logger LOGGER = LoggerFactory.getLogger(BetterTogetherClient.MOD_ID);
@@ -35,11 +36,9 @@ final class ApiService {
   static final int YELLOW = 0xFFFFFF55;
   static final int RED = 0xFFFF5555;
   static final int WHITE = 0xFFFFFFFF;
-  private static final long NOTICE_MILLIS = 8_000;
 
   private final ConnectionStatus status = new ConnectionStatus();
   private volatile List<QueueHud.Waiting> waiting = List.of();
-  private volatile Notice notice;
   private final ExecutorService executor =
       Executors.newSingleThreadExecutor(
           runnable -> {
@@ -183,19 +182,16 @@ final class ApiService {
   }
 
   /**
-   * Shows a short status line on the player's own screen for a few seconds (drawn by {@link
-   * StatusHudElement}). Nothing is sent anywhere.
+   * Shows a status line in the player's own chat, like command feedback. It is a local client
+   * message: nothing is sent to the server or to other players.
    */
   void tell(String message, int color) {
-    notice = new Notice(message, color, System.currentTimeMillis() + NOTICE_MILLIS);
+    client.execute(
+        () ->
+            client
+                .gui
+                .hud
+                .getChat()
+                .addClientSystemMessage(Component.literal(message).withColor(color & 0xFFFFFF)));
   }
-
-  /** The status line to show now, or null. */
-  Notice notice() {
-    Notice current = notice;
-    return current != null && current.until() > System.currentTimeMillis() ? current : null;
-  }
-
-  /** A status line and when it disappears. */
-  record Notice(String text, int color, long until) {}
 }

@@ -24,21 +24,12 @@ public final class ClientSetup {
   public static void register() {
     ModConfig config = ModConfig.load();
     ShaftDetector detector = new ShaftDetector();
-    ShaftHudElement hud = new ShaftHudElement(detector, config);
     api = new ApiService(Minecraft.getInstance(), config);
     OpenScreenKey openKey = new OpenScreenKey(api);
 
     ClientTickEvents.END_CLIENT_TICK.register(detector::onEndTick);
     ClientTickEvents.END_CLIENT_TICK.register(openKey::onEndTick);
     ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> api.onJoinServer());
-    HudElementRegistry.attachElementBefore(
-        VanillaHudElements.CHAT,
-        Identifier.fromNamespaceAndPath(BetterTogetherClient.MOD_ID, "shaft"),
-        hud::extract);
-    HudElementRegistry.attachElementBefore(
-        VanillaHudElements.CHAT,
-        Identifier.fromNamespaceAndPath(BetterTogetherClient.MOD_ID, "status"),
-        new StatusHudElement(api, config)::extract);
     HudElementRegistry.attachElementBefore(
         VanillaHudElements.CHAT,
         Identifier.fromNamespaceAndPath(BetterTogetherClient.MOD_ID, "queue"),
