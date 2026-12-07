@@ -111,7 +111,7 @@ final class BetterTogetherScreen extends Screen {
   }
 
   private Component hudLabel() {
-    return Component.literal("Shaft HUD: ")
+    return Component.literal("Queue HUD: ")
         .append(
             hudEnabled
                 ? Component.literal("On").withStyle(ChatFormatting.GREEN)
