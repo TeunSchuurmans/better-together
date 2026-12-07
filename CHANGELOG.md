@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/TeunSchuurmans/better-together/compare/v0.1.0...v0.2.0) (2026-12-07)
+
+
+### Features
+
+* **registration:** register per gem or ore instead of per shaft variant ([#47](https://github.com/TeunSchuurmans/better-together/issues/47)) ([47356b4](https://github.com/TeunSchuurmans/better-together/commit/47356b4c5e5330efaa45a07c23326fc0c9bbfee6))
+
 ## 0.1.0 (2026-12-07)
 
 

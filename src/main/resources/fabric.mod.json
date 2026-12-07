@@ -16,6 +16,9 @@
 	"entrypoints": {
 		"client": [
 			"io.github.teunschuurmans.bettertogether.BetterTogetherClient"
+		],
+		"modmenu": [
+			"io.github.teunschuurmans.bettertogether.client.ModMenuIntegration"
 		]
 	},
 	"depends": {
@@ -23,5 +26,8 @@
 		"minecraft": "~${minecraft_version}",
 		"java": ">=25",
 		"fabric-api": "*"
+	},
+	"suggests": {
+		"modmenu": "*"
 	}
 }
