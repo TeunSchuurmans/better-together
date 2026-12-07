@@ -11,9 +11,10 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
 
 /**
- * Turns {@link ChatLine}s into chat text with the Better Together prefix: a crossed-pickaxes icon
- * (a glyph from the mod's own font) and {@code [BetterTogether]} in a teal-to-aqua gradient.
- * Messages are local: they go to the player's own chat and are never sent anywhere.
+ * Turns {@link ChatLine}s into chat text with the Better Together prefix: {@code [<icon>
+ * BetterTogether]}, the icon a crossed-pickaxes glyph from the mod's own font and the name in a
+ * teal-to-aqua gradient. Messages are local: they go to the player's own chat and are never sent
+ * anywhere.
  */
 final class Chat {
   static final String NAME = "BetterTogether";
@@ -28,11 +29,12 @@ final class Chat {
 
   private Chat() {}
 
-  /** {@code <icon> [BetterTogether] }, ready to put in front of a message. */
+  /** {@code [<icon> BetterTogether] }, ready to put in front of a message. */
   static MutableComponent prefix() {
     MutableComponent prefix = Component.empty();
+    prefix.append(Component.literal("[").withColor(BRACKETS));
     prefix.append(Component.literal(ICON).withStyle(ICON_FONT.withColor(0xFFFFFF)));
-    prefix.append(Component.literal(" [").withColor(BRACKETS));
+    prefix.append(Component.literal(" "));
     int[] colors = Gradient.colors(NAME, GRADIENT_FROM, GRADIENT_TO);
     for (int i = 0; i < NAME.length(); i++) {
       prefix.append(Component.literal(String.valueOf(NAME.charAt(i))).withColor(colors[i]));
