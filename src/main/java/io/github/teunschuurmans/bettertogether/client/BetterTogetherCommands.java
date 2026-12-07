@@ -1,7 +1,6 @@
 package io.github.teunschuurmans.bettertogether.client;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import io.github.teunschuurmans.bettertogether.BetterTogetherClient;
 import io.github.teunschuurmans.bettertogether.core.shaft.DumpReport;
@@ -91,21 +90,16 @@ final class BetterTogetherCommands {
                       return 1;
                     }))
         .then(
+            ClientCommands.literal("gui")
+                .executes(
+                    context -> {
+                      NextTickScreen.open(
+                          parent -> new HudEditorScreen(null, config, api.waiting()));
+                      return 1;
+                    }))
+        .then(
             ClientCommands.literal("hud")
                 .then(ClientCommands.literal("on").executes(context -> setHud(config, true)))
-                .then(
-                    ClientCommands.literal("move")
-                        .then(
-                            ClientCommands.argument("x", IntegerArgumentType.integer(0))
-                                .then(
-                                    ClientCommands.argument("y", IntegerArgumentType.integer(0))
-                                        .executes(
-                                            context ->
-                                                moveHud(
-                                                    config,
-                                                    IntegerArgumentType.getInteger(context, "x"),
-                                                    IntegerArgumentType.getInteger(
-                                                        context, "y"))))))
                 .then(ClientCommands.literal("off").executes(context -> setHud(config, false))));
   }
 
@@ -126,14 +120,7 @@ final class BetterTogetherCommands {
     return line.build();
   }
 
-  // Settings commands change the setting silently: the HUD itself shows the result.
-  private static int moveHud(ModConfig config, int x, int y) {
-    config.hudX = x;
-    config.hudY = y;
-    config.save();
-    return 1;
-  }
-
+  // The HUD switch changes the setting silently: the HUD itself shows the result.
   private static int setHud(ModConfig config, boolean enabled) {
     config.hudEnabled = enabled;
     config.save();

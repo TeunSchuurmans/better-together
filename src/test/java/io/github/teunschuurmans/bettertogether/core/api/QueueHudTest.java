@@ -62,4 +62,13 @@ class QueueHudTest {
         new QueueHud.Waiting("Ruby Crystal", 0xFF5555, List.of(), "532", "waiting");
     assertEquals(List.of("Ruby Crystal", "Queue: #532", "Status: waiting"), waiting.lines());
   }
+
+  @Test
+  void sampleShowsAShaftWithCorpsesAndOneWithout() {
+    List<QueueHud.Waiting> sample = QueueHud.sample();
+
+    assertEquals(
+        List.of("Jade | 2l, 1t", "Queue: #12", "Status: registered"), sample.get(0).lines());
+    assertEquals("Vanguard", sample.get(1).lines().get(0));
+  }
 }

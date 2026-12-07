@@ -29,6 +29,7 @@ public final class ClientSetup {
 
     ClientTickEvents.END_CLIENT_TICK.register(detector::onEndTick);
     ClientTickEvents.END_CLIENT_TICK.register(openKey::onEndTick);
+    ClientTickEvents.END_CLIENT_TICK.register(NextTickScreen::onEndTick);
     ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> api.onJoinServer());
     HudElementRegistry.attachElementBefore(
         VanillaHudElements.CHAT,

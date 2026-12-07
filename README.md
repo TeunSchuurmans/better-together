@@ -32,9 +32,12 @@ Better Together connects players who want a shaft with players who find one:
   the same screen.
 - **Queue HUD.** While you wait for shafts, a small panel on the left shows one block per shaft,
   for example `Jade | 2l, 1t`, `Queue: -`, `Status: registered`, in and outside shafts. Turn it off
-  in the settings or with `/bettertogether hud off` (`hud on` brings it back), and move it with
-  `/bettertogether hud move <x> <y>` (GUI pixels from the top-left corner). The queue position and
-  statuses such as "invite pending" arrive with the queue (milestone M3).
+  in the settings or with `/bt hud off` (`hud on` brings it back). The queue position and statuses
+  such as "invite pending" arrive with the queue (milestone M3).
+- **Move the HUD with the mouse.** `/bt gui` (or "Move HUD..." in the settings) opens the HUD
+  editor: drag the queue HUD where you want it and scroll on it to make it bigger or smaller. Reset
+  puts it back; Done or Escape saves. The HUD sticks to the nearest screen corner, so it stays in
+  place when you resize the window or change the GUI scale.
 - **Messages.** Better Together only writes to your chat when it matters: errors (not saved,
   server offline, update required), back online, and the output of commands you type. Each line
   starts with `[BetterTogether]` with a crossed-pickaxes icon inside the brackets. They are local: nothing is sent to
