@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.1](https://github.com/TeunSchuurmans/better-together/compare/v0.4.0...v0.4.1) (2026-12-07)
+
+
+### Bug Fixes
+
+* **registration:** corpse clicks, coloured queue HUD, close to the game, Littlefoot colour ([#60](https://github.com/TeunSchuurmans/better-together/issues/60)) ([61f5930](https://github.com/TeunSchuurmans/better-together/commit/61f593048688b8cf89bcb5c12ade5ac39abc2b94))
+
 ## [0.4.0](https://github.com/TeunSchuurmans/better-together/compare/v0.3.0...v0.4.0) (2026-12-07)
 
 
