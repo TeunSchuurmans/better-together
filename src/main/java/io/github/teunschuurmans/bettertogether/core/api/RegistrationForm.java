@@ -231,6 +231,18 @@ public final class RegistrationForm {
     return minimums == null ? 0 : minimums.values().stream().mapToInt(Integer::intValue).sum();
   }
 
+  /** One more of this corpse type; past the highest allowed value it goes back to 0. */
+  public void raiseMinimum(String family, CorpseType corpse) {
+    int next = minimum(family, corpse) + 1;
+    setMinimum(family, corpse, next > maxMinimum(family, corpse) ? 0 : next);
+  }
+
+  /** One less of this corpse type; below 0 it goes to the highest allowed value. */
+  public void lowerMinimum(String family, CorpseType corpse) {
+    int next = minimum(family, corpse) - 1;
+    setMinimum(family, corpse, next < 0 ? maxMinimum(family, corpse) : next);
+  }
+
   /** The highest value {@link #setMinimum} would accept for this corpse type right now. */
   public int maxMinimum(String family, CorpseType corpse) {
     if (!takesMinimums(family) || corpse == CorpseType.VANGUARD) {
