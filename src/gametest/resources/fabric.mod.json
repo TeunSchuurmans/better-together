@@ -1,0 +1,18 @@
+{
+	"schemaVersion": 1,
+	"id": "bettertogether-gametest",
+	"version": "0.0.0",
+	"name": "Better Together game tests",
+	"description": "Client game tests for Better Together. Test-only: never part of the released mod jar.",
+	"license": "MIT",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-client-gametest": [
+			"io.github.teunschuurmans.bettertogether.gametest.DedicatedServerJoinGameTest"
+		]
+	},
+	"depends": {
+		"bettertogether": "*",
+		"fabric-api": "*"
+	}
+}

@@ -73,6 +73,53 @@ test {
 	useJUnitPlatform()
 }
 
+// Client game tests (test bed, milestone MT). They live in their own source set, src/gametest,
+// which is never packed into the mod jar, and they only run through `runClientGameTest`, so
+// `./gradlew build` does not start Minecraft.
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = 'bettertogether-gametest'
+		// No server game tests: they would run on every `check` and the mod is client-only.
+		enableGameTests = false
+		enableClientGameTests = true
+		// Lets the test start a dedicated server; this accepts the Minecraft EULA for test runs.
+		eula = true
+	}
+}
+
+loom {
+	runs {
+		named('clientGameTest') {
+			// Workaround from the Fabric docs for a network synchronizer error on GitHub Actions.
+			vmArg '-Dfabric.client.gametest.disableNetworkSynchronizer=true'
+		}
+	}
+}
+
+// Guards the promise that test code never reaches players: the mod jar may hold no game test classes.
+def verifyJarHasNoTestCode = tasks.register('verifyJarHasNoTestCode') {
+	group = 'verification'
+	description = 'Fails if the mod jar contains game test classes.'
+	def jarFile = tasks.named('jar').flatMap { it.archiveFile }
+	inputs.file jarFile
+	doLast {
+		def leaked = []
+		zipTree(jarFile.get().asFile).visit { entry ->
+			if (entry.path.contains('/gametest/')) {
+				leaked << entry.path
+			}
+		}
+		if (!leaked.isEmpty()) {
+			throw new GradleException("Test code found in the mod jar: ${leaked}")
+		}
+	}
+}
+
+tasks.named('build') {
+	dependsOn verifyJarHasNoTestCode
+}
+
 spotless {
 	java {
 		target 'src/*/java/**/*.java'
