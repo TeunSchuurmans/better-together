@@ -45,6 +45,11 @@ final class LogCapture extends AbstractAppender implements AutoCloseable {
     return messages.contains(text);
   }
 
+  /** True when a message containing {@code text} was logged since the last {@link #clear()}. */
+  boolean anyContains(String text) {
+    return messages.stream().anyMatch(message -> message.contains(text));
+  }
+
   @Override
   public void close() {
     context.getConfiguration().getRootLogger().removeAppender(getName());
