@@ -20,6 +20,8 @@ public class ModMenuGameTest implements FabricClientGameTest {
         });
     context.waitFor(client -> isBetterTogetherScreen(client.gui.screen()), 200);
     context.takeScreenshot("mod-menu-config-screen");
+    // Game tests must end on the title screen; closing returns to the parent.
+    context.runOnClient(client -> client.gui.screen().onClose());
   }
 
   /** The real screen, not the loading screen that shows first (both carry the mod's name). */
