@@ -11,14 +11,21 @@ import net.minecraft.resources.Identifier;
 
 /** Wires shaft detection, the HUD line, the API login and the client commands into the game. */
 public final class ClientSetup {
+  private static ApiService api;
+
   private ClientSetup() {}
+
+  /** The running API service, for entry points Fabric creates itself (Mod Menu). */
+  static ApiService api() {
+    return api;
+  }
 
   /** Registers every listener. Called once from the client entry point. */
   public static void register() {
     ModConfig config = ModConfig.load();
     ShaftDetector detector = new ShaftDetector();
     ShaftHudElement hud = new ShaftHudElement(detector, config);
-    ApiService api = new ApiService(Minecraft.getInstance(), config);
+    api = new ApiService(Minecraft.getInstance(), config);
     OpenScreenKey openKey = new OpenScreenKey(api);
 
     ClientTickEvents.END_CLIENT_TICK.register(detector::onEndTick);

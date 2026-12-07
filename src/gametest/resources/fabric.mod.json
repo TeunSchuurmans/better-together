@@ -16,6 +16,7 @@
 			"io.github.teunschuurmans.bettertogether.gametest.DumpCommandGameTest",
 			"io.github.teunschuurmans.bettertogether.gametest.PartyMockGameTest",
 			"io.github.teunschuurmans.bettertogether.gametest.LoginGameTest",
+			"io.github.teunschuurmans.bettertogether.gametest.ModMenuGameTest",
 			"io.github.teunschuurmans.bettertogether.client.SettingsScreenGameTest"
 		],
 		"preLaunch": [

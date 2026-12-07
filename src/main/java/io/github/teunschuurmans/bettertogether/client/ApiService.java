@@ -15,6 +15,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ServerData;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -69,22 +70,33 @@ final class ApiService {
    * the screen still opens with the settings, so a wrong server URL can be fixed there.
    */
   void openScreen() {
+    load(client.gui.screen(), null);
+  }
+
+  /**
+   * Loads the registrations, then opens the Better Together screen over {@code parent}. When {@code
+   * waiting} is set (the loading screen Mod Menu shows), the screen only opens if the player is
+   * still looking at it, so closing the loading screen early cancels the open.
+   */
+  void load(Screen parent, Screen waiting) {
     submit(
             BetterTogetherApi::registrations,
             list -> {
               remember(list);
-              client.gui.setScreen(
-                  BetterTogetherScreen.create(
-                      client.gui.screen(), config, this, RegistrationForm.from(list)));
+              show(parent, waiting, RegistrationForm.from(list));
             })
         .exceptionally(
             e -> {
-              client.execute(
-                  () ->
-                      client.gui.setScreen(
-                          BetterTogetherScreen.create(client.gui.screen(), config, this, null)));
+              client.execute(() -> show(parent, waiting, null));
               return null;
             });
+  }
+
+  private void show(Screen parent, Screen waiting, RegistrationForm form) {
+    if (waiting != null && client.gui.screen() != waiting) {
+      return;
+    }
+    client.gui.setScreen(BetterTogetherScreen.create(parent, config, this, form));
   }
 
   BetterTogetherApi api() {

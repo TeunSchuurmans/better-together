@@ -32,6 +32,8 @@ Better Together connects players who want a shaft with players who find one:
   ore shafts take a minimum number of Lapis, Umber and Tungsten corpses: click a corpse button to
   raise it (at most 4 each and 4 in total, 0 means any). **Settings** holds the shaft HUD switch and
   the server URL. Done sends your list to the Better Together server; Cancel forgets the changes.
+  With [Mod Menu](https://modrinth.com/mod/modmenu) installed, clicking Better Together there opens
+  the same screen.
 - **Queue HUD.** While you wait for shafts, a small panel on the left shows one block per shaft,
   for example `Jade | 2l, 1t`, `Queue: -`, `Status: registered`. It is always on while you wait,
   in and outside shafts. The queue position and statuses such as "invite pending" arrive with the
@@ -60,6 +62,8 @@ Better Together connects players who want a shaft with players who find one:
 - Minecraft Java Edition 26.3
 - [Fabric Loader](https://fabricmc.net/use/) 0.20.1 or newer
 - [Fabric API](https://modrinth.com/mod/fabric-api)
+- Optional: [Mod Menu](https://modrinth.com/mod/modmenu) 21.0.0 or newer, to open the screen from
+  the mods list
 - Java 25 (bundled with the official Minecraft launcher)
 
 ## Installing
