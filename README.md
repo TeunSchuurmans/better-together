@@ -26,8 +26,7 @@ Better Together connects players who want a shaft with players who find one:
   are saved in `config/bettertogether.json`.
 - `/bettertogether dump` prints what the mod reads (scoreboard lines, detected shaft and corpses)
   to your own chat, so you can report a shaft it gets wrong. It sends nothing to Hypixel.
-- **Sign up for shafts.** `/bettertogether` (or a key you bind under Controls, "Open Better
-  Together") opens a screen where you tick the shafts you want: Vanguard, any crystal types, and
+- **Sign up for shafts.** `/bettertogether` (or the J key, changeable under Controls as "Open Better Together") opens a screen where you tick the shafts you want: Vanguard, any crystal types, and
   gemstone/ore shafts with a minimum number of Lapis, Umber, Tungsten and Vanguard corpses (0 means
   any). Saving sends your list to the Better Together server. The same screen holds the settings.
 - **Login.** When you join Hypixel, the mod logs you in to the Better Together server with
