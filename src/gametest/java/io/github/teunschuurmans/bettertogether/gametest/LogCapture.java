@@ -35,7 +35,12 @@ final class LogCapture extends AbstractAppender implements AutoCloseable {
     messages.add(event.getMessage().getFormattedMessage());
   }
 
-  /** True when a message equal to {@code text} was logged. */
+  /** Forgets everything captured so far, so a later wait only sees new messages. */
+  void clear() {
+    messages.clear();
+  }
+
+  /** True when a message equal to {@code text} was logged since the last {@link #clear()}. */
   boolean contains(String text) {
     return messages.contains(text);
   }

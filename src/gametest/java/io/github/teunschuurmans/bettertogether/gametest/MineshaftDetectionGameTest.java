@@ -64,6 +64,7 @@ public class MineshaftDetectionGameTest implements FabricClientGameTest {
     context.waitTicks(10);
     assertEquals(List.of(), hudLines(context), "HUD in the Dwarven Mines");
 
+    log.clear();
     hypixel.showSidebar(shaftSidebar);
     String entered = "Entered " + expected.displayName() + " mineshaft";
     context.waitFor(client -> log.contains(entered), TIMEOUT_TICKS);
@@ -73,6 +74,7 @@ public class MineshaftDetectionGameTest implements FabricClientGameTest {
         "HUD in " + expected.displayName());
     context.takeScreenshot("shaft-" + expected.name().toLowerCase(java.util.Locale.ROOT));
 
+    log.clear();
     hypixel.showSidebar(Fixtures.lines("scoreboard/dwarven-mines.txt"));
     String left = "Left " + expected.displayName() + " mineshaft";
     context.waitFor(client -> log.contains(left), TIMEOUT_TICKS);
@@ -81,6 +83,7 @@ public class MineshaftDetectionGameTest implements FabricClientGameTest {
   /** S2: corpse lines from the tab list, including repeated and looted corpses. */
   private static void countCorpses(
       ClientGameTestContext context, MockHypixel hypixel, LogCapture log) {
+    log.clear();
     hypixel.showSidebar(sidebarWithCode("JASP_1"));
     hypixel.showTabList(Fixtures.lines("tablist/jasper-1.txt"));
     context.waitFor(client -> log.contains("Entered Jasper mineshaft"), TIMEOUT_TICKS);
@@ -107,6 +110,7 @@ public class MineshaftDetectionGameTest implements FabricClientGameTest {
     }
 
     hypixel.clearTabList();
+    log.clear();
     hypixel.showSidebar(Fixtures.lines("scoreboard/dwarven-mines.txt"));
     context.waitFor(client -> log.contains("Left Jasper mineshaft"), TIMEOUT_TICKS);
   }
