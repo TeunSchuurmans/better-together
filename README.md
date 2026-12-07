@@ -28,8 +28,8 @@ Better Together connects players who want a shaft with players who find one:
   to your own chat, so you can report a shaft it gets wrong. It sends nothing to Hypixel.
 - **Sign up for shafts.** `/bettertogether` (or the J key, changeable under Controls as "Open
   Better Together") opens a screen with two tabs. **Shafts** lists every shaft under Crystal,
-  Gemstone, Ore and Misc (Vanguard and Littlefoot's Den); turn on the ones you want. Gemstone and
-  ore shafts take a minimum number of Lapis, Umber and Tungsten corpses: click a corpse button to
+  Gemstone, Ore and Misc (Vanguard and Littlefoot's Den); turn on the ones you want. Gemstone
+  shafts take a minimum number of Lapis, Umber and Tungsten corpses: click a corpse button to
   raise it (at most 4 each and 4 in total, 0 means any). **Settings** holds the shaft HUD switch and
   the server URL. Done sends your list to the Better Together server; Cancel forgets the changes.
   With [Mod Menu](https://modrinth.com/mod/modmenu) installed, clicking Better Together there opens

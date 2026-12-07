@@ -257,4 +257,26 @@ class RegistrationFormTest {
     assertTrue(form.waiting("Littlefoot's Den"));
     assertEquals(0, form.total("Littlefoot's Den"));
   }
+
+  @Test
+  void oresTakeNoMinimums() {
+    RegistrationForm form = new RegistrationForm();
+    for (String ore : List.of("Titanium", "Umber", "Tungsten")) {
+      assertFalse(RegistrationForm.takesMinimums(ore), ore);
+      form.setWaiting(ore, true);
+      form.setMinimum(ore, CorpseType.LAPIS, 2);
+      assertEquals(0, form.total(ore), ore);
+    }
+    // Old server data with an ore minimum is dropped, the registration stays.
+    RegistrationForm loaded =
+        RegistrationForm.from(
+            new ApiModels.RegistrationList(
+                List.of(
+                    new ApiModels.Registration(
+                        ShaftCategory.GEMSTONE_ORE,
+                        List.of(ShaftType.UMBER),
+                        Map.of(CorpseType.TUNGSTEN, 1)))));
+    assertTrue(loaded.waiting("Umber"));
+    assertEquals(null, loaded.toList().registrations().getFirst().minCorpses());
+  }
 }

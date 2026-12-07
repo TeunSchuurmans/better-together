@@ -82,10 +82,15 @@ public final class RegistrationForm {
     return types;
   }
 
-  /** Whether a gem/ore family takes corpse minimums; false for Littlefoot's Den. */
+  /** The ore families: Titanium, Umber and Tungsten. Every other gem/ore family is a gemstone. */
+  public static final Set<String> ORES = Set.of("Titanium", "Umber", "Tungsten");
+
+  /**
+   * Whether a gem/ore family takes corpse minimums: only gemstones, not ores or Littlefoot's Den.
+   */
   public static boolean takesMinimums(String family) {
     typesOfFamily(family);
-    return !family.equals(LITTLEFOOTS_DEN);
+    return !family.equals(LITTLEFOOTS_DEN) && !ORES.contains(family);
   }
 
   /**
