@@ -29,6 +29,8 @@ Better Together connects players who want a shaft with players who find one:
 - **Sign up for shafts.** `/bettertogether` (or the J key, changeable under Controls as "Open Better Together") opens a screen where you tick the shafts you want: Vanguard, any crystal types, and
   gemstone/ore shafts with a minimum number of Lapis, Umber, Tungsten and Vanguard corpses (0 means
   any). Saving sends your list to the Better Together server. The same screen holds the settings.
+  With [Mod Menu](https://modrinth.com/mod/modmenu) installed, clicking Better Together there opens
+  the same screen.
 - **Login.** When you join Hypixel, the mod logs you in to the Better Together server with
   Mojang's standard server check. `/bettertogether login` retries by hand and
   `/bettertogether status` shows whether you're connected. If the server is down you see
@@ -55,6 +57,8 @@ Better Together connects players who want a shaft with players who find one:
 - [Fabric API](https://modrinth.com/mod/fabric-api)
 - [YetAnotherConfigLib (YACL)](https://modrinth.com/mod/yacl) 3.9.6 or newer, for the settings
   screen
+- Optional: [Mod Menu](https://modrinth.com/mod/modmenu) 21.0.0 or newer, to open the screen from
+  the mods list
 - Java 25 (bundled with the official Minecraft launcher)
 
 ## Installing
