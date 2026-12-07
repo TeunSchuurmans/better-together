@@ -40,12 +40,23 @@ public final class FakeMojang implements AutoCloseable {
   public record Join(String profileId, String serverId) {}
 
   private FakeMojang() throws IOException {
-    server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
+    server = HttpServer.create(address(), 0);
     server.createContext("/session/minecraft/join", this::join);
     server.createContext("/session/minecraft/hasJoined", this::hasJoined);
     server.createContext(DISCOVERY_PATH, this::discovery);
     server.createContext("/", exchange -> respond(exchange, 404, ""));
     server.start();
+  }
+
+  /**
+   * Where to listen: a random loopback port, or with {@code BT_E2E_MOJANG_PORT} set (full-stack
+   * run) that port on all interfaces, so the backend in Docker can call {@code hasJoined}.
+   */
+  private static InetSocketAddress address() {
+    String port = System.getenv("BT_E2E_MOJANG_PORT");
+    return port == null || port.isBlank()
+        ? new InetSocketAddress(InetAddress.getLoopbackAddress(), 0)
+        : new InetSocketAddress(Integer.parseInt(port.trim()));
   }
 
   /** Starts the fake once per JVM and returns it. */
@@ -79,7 +90,7 @@ public final class FakeMojang implements AutoCloseable {
 
   /** {@code http://127.0.0.1:<port>}. */
   public String url() {
-    return "http://" + server.getAddress().getHostString() + ":" + server.getAddress().getPort();
+    return "http://127.0.0.1:" + server.getAddress().getPort();
   }
 
   /** Joins received so far. */
