@@ -4,6 +4,7 @@ import io.github.teunschuurmans.bettertogether.core.api.ApiException;
 import io.github.teunschuurmans.bettertogether.core.api.ApiModels;
 import io.github.teunschuurmans.bettertogether.core.api.RegistrationForm;
 import io.github.teunschuurmans.bettertogether.core.api.ShaftChoice;
+import io.github.teunschuurmans.bettertogether.core.text.ChatLine;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -170,22 +171,12 @@ final class BetterTogetherScreen extends Screen {
 
   private static void save(ApiService api, RegistrationForm form) {
     ApiModels.RegistrationList list = form.toList();
-    int queues = form.queueCount();
-    api.submit(
-            a -> a.saveRegistrations(list),
-            saved -> {
-              api.remember(saved);
-              api.tell(
-                  "Better Together: saved, you wait for "
-                      + queues
-                      + (queues == 1 ? " shaft type." : " shaft types."),
-                  ApiService.GREEN);
-            })
+    api.submit(a -> a.saveRegistrations(list), api::remember)
         .exceptionally(
             e -> {
               Throwable cause = e.getCause() == null ? e : e.getCause();
               if (cause instanceof ApiException apiError && !apiError.isOffline()) {
-                api.tell("Better Together: not saved. " + apiError.getMessage(), ApiService.RED);
+                api.tell(ChatLine.error().text("Not saved. " + apiError.getMessage()).build());
               }
               return null;
             });

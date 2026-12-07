@@ -35,8 +35,11 @@ Better Together connects players who want a shaft with players who find one:
   in the settings or with `/bettertogether hud off` (`hud on` brings it back), and move it with
   `/bettertogether hud move <x> <y>` (GUI pixels from the top-left corner). The queue position and
   statuses such as "invite pending" arrive with the queue (milestone M3).
-- **Messages.** Better Together's notes ("saved", "offline", ...) appear as lines in your own
-  chat. They are local: nothing is sent to the server or to other players.
+- **Messages.** Better Together only writes to your chat when it matters: errors (not saved,
+  server offline, update required), back online, and the output of commands you type. Each line
+  starts with a crossed-pickaxes icon and `[BetterTogether]`. They are local: nothing is sent to
+  the server or to other players.
+- **Short command.** `/bt` works everywhere `/bettertogether` does, for example `/bt dump`.
 - **Login.** When you join Hypixel, the mod logs you in to the Better Together server with
   Mojang's standard server check. `/bettertogether login` retries by hand and
   `/bettertogether status` shows whether you're connected. If the server is down you see

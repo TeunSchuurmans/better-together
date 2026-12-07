@@ -2,123 +2,141 @@ package io.github.teunschuurmans.bettertogether.client;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import io.github.teunschuurmans.bettertogether.BetterTogetherClient;
 import io.github.teunschuurmans.bettertogether.core.shaft.DumpReport;
+import io.github.teunschuurmans.bettertogether.core.text.ChatLine;
+import java.util.List;
+import java.util.Locale;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 
 /**
- * Client-side {@code /bettertogether} commands. They run on the player's own client and print to
- * their own chat only; nothing is sent to the Minecraft server. {@code login} talks to the Better
- * Together API.
+ * Client-side {@code /bettertogether} commands, also reachable as {@code /bt}. They run on the
+ * player's own client and print to their own chat only; nothing is sent to the Minecraft server.
+ * {@code login} talks to the Better Together API.
  */
 final class BetterTogetherCommands {
+  private static final int DUMP_COLOR = 0xAAAAAA;
+
   private BetterTogetherCommands() {}
+
+  /** The full command name and its short alias; both run the same commands. */
+  static final List<String> NAMES = List.of(BetterTogetherClient.MOD_ID, "bt");
 
   static void register(
       CommandDispatcher<FabricClientCommandSource> dispatcher,
       ShaftDetector detector,
       ModConfig config,
       ApiService api) {
-    dispatcher.register(
-        ClientCommands.literal(BetterTogetherClient.MOD_ID)
-            .executes(
-                context -> {
-                  api.openScreen();
-                  return 1;
-                })
-            .then(
-                ClientCommands.literal("login")
-                    .executes(
-                        context -> {
-                          context
-                              .getSource()
-                              .sendFeedback(Component.literal("Logging in to Better Together..."));
-                          api.loginAndLoad()
-                              .thenRun(
-                                  () ->
-                                      api.tell(
-                                          "Logged in to Better Together as "
-                                              + api.api().player().name(),
-                                          ApiService.GREEN));
-                          return 1;
-                        }))
-            .then(
-                ClientCommands.literal("status")
-                    .executes(
-                        context -> {
-                          context
-                              .getSource()
-                              .sendFeedback(Component.literal(statusLine(api, config)));
-                          return 1;
-                        }))
-            .then(
-                ClientCommands.literal("dump")
-                    .executes(
-                        context -> {
-                          Minecraft client = context.getSource().getClient();
+    for (String name : NAMES) {
+      dispatcher.register(tree(name, detector, config, api));
+    }
+  }
+
+  private static LiteralArgumentBuilder<FabricClientCommandSource> tree(
+      String name, ShaftDetector detector, ModConfig config, ApiService api) {
+    return ClientCommands.literal(name)
+        .executes(
+            context -> {
+              api.openScreen();
+              return 1;
+            })
+        .then(
+            ClientCommands.literal("login")
+                .executes(
+                    context -> {
+                      context
+                          .getSource()
+                          .sendFeedback(
+                              Chat.component(ChatLine.info().text("Logging in...").build()));
+                      api.loginAndLoad()
+                          .thenRun(
+                              () ->
+                                  api.tell(
+                                      ChatLine.success()
+                                          .text("Logged in as ")
+                                          .value(api.api().player().name())
+                                          .build()));
+                      return 1;
+                    }))
+        .then(
+            ClientCommands.literal("status")
+                .executes(
+                    context -> {
+                      context.getSource().sendFeedback(Chat.component(statusLine(api, config)));
+                      return 1;
+                    }))
+        .then(
+            ClientCommands.literal("dump")
+                .executes(
+                    context -> {
+                      Minecraft client = context.getSource().getClient();
+                      List<String> lines =
                           DumpReport.lines(
-                                  SidebarReader.read(client),
-                                  detector.tracker().current(),
-                                  TabListReader.read(client))
-                              .forEach(
-                                  line ->
-                                      context.getSource().sendFeedback(Component.literal(line)));
-                          return 1;
-                        }))
-            .then(
-                ClientCommands.literal("hud")
-                    .then(
-                        ClientCommands.literal("on")
-                            .executes(context -> setHud(context.getSource(), config, true)))
-                    .then(
-                        ClientCommands.literal("move")
-                            .then(
-                                ClientCommands.argument("x", IntegerArgumentType.integer(0))
-                                    .then(
-                                        ClientCommands.argument("y", IntegerArgumentType.integer(0))
-                                            .executes(
-                                                context ->
-                                                    moveHud(
-                                                        context.getSource(),
-                                                        config,
-                                                        IntegerArgumentType.getInteger(
-                                                            context, "x"),
-                                                        IntegerArgumentType.getInteger(
-                                                            context, "y"))))))
-                    .then(
-                        ClientCommands.literal("off")
-                            .executes(context -> setHud(context.getSource(), config, false)))));
+                              SidebarReader.read(client),
+                              detector.tracker().current(),
+                              TabListReader.read(client));
+                      FabricClientCommandSource source = context.getSource();
+                      source.sendFeedback(
+                          Chat.component(ChatLine.info().text(lines.getFirst()).build()));
+                      lines.stream()
+                          .skip(1)
+                          .forEach(
+                              line ->
+                                  source.sendFeedback(
+                                      Component.literal(line).withColor(DUMP_COLOR)));
+                      return 1;
+                    }))
+        .then(
+            ClientCommands.literal("hud")
+                .then(ClientCommands.literal("on").executes(context -> setHud(config, true)))
+                .then(
+                    ClientCommands.literal("move")
+                        .then(
+                            ClientCommands.argument("x", IntegerArgumentType.integer(0))
+                                .then(
+                                    ClientCommands.argument("y", IntegerArgumentType.integer(0))
+                                        .executes(
+                                            context ->
+                                                moveHud(
+                                                    config,
+                                                    IntegerArgumentType.getInteger(context, "x"),
+                                                    IntegerArgumentType.getInteger(
+                                                        context, "y"))))))
+                .then(ClientCommands.literal("off").executes(context -> setHud(config, false))));
   }
 
-  static String statusLine(ApiService api, ModConfig config) {
+  static ChatLine statusLine(ApiService api, ModConfig config) {
     var player = api.api().player();
-    String who = player == null ? "not logged in" : "logged in as " + player.name();
+    String state = api.status().state().name().toLowerCase(Locale.ROOT).replace('_', ' ');
+    ChatLine.Builder line = ChatLine.info().text("Status: ").value(state);
+    if (player == null) {
+      line.text(", not logged in");
+    } else {
+      line.text(", logged in as ").value(player.name());
+    }
+    line.text(" (" + config.serverUrl + ")");
     String message = api.status().message();
-    return "Better Together: "
-        + api.status().state().name().toLowerCase(java.util.Locale.ROOT).replace('_', ' ')
-        + ", "
-        + who
-        + " ("
-        + config.serverUrl
-        + ")"
-        + (message.isEmpty() ? "" : ". " + message);
+    if (!message.isEmpty()) {
+      line.text(". " + message);
+    }
+    return line.build();
   }
 
-  private static int moveHud(FabricClientCommandSource source, ModConfig config, int x, int y) {
+  // Settings commands change the setting silently: the HUD itself shows the result.
+  private static int moveHud(ModConfig config, int x, int y) {
     config.hudX = x;
     config.hudY = y;
     config.save();
-    source.sendFeedback(Component.literal("Better Together queue HUD moved to " + x + ", " + y));
     return 1;
   }
 
-  private static int setHud(FabricClientCommandSource source, ModConfig config, boolean enabled) {
+  private static int setHud(ModConfig config, boolean enabled) {
     config.hudEnabled = enabled;
     config.save();
-    source.sendFeedback(Component.literal("Better Together queue HUD " + (enabled ? "on" : "off")));
     return 1;
   }
 }
