@@ -1,0 +1,197 @@
+package io.github.teunschuurmans.bettertogether.client;
+
+import io.github.teunschuurmans.bettertogether.core.api.RegistrationForm;
+import io.github.teunschuurmans.bettertogether.core.api.ShaftChoice;
+import io.github.teunschuurmans.bettertogether.core.shaft.CorpseType;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.ContainerObjectSelectionList;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.narration.NarratableEntry;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.CommonColors;
+
+/**
+ * The scrolling list of shafts: a header per section (crystal, gemstone, ore, misc), then one row
+ * per shaft with an on/off button and, for gemstone and ore shafts, a button per corpse minimum.
+ */
+final class ShaftList extends ContainerObjectSelectionList<ShaftList.Row> {
+  private static final int ROW_HEIGHT = 24;
+  private static final int ROW_WIDTH = 330;
+  private static final int TOGGLE_WIDTH = 64;
+  private static final int CORPSE_WIDTH = 34;
+  private static final int GOLD = 0xFFFFAA00;
+
+  private final Minecraft client;
+
+  ShaftList(
+      Minecraft minecraft,
+      int width,
+      int height,
+      int y,
+      RegistrationForm form,
+      List<ShaftChoice> choices) {
+    super(minecraft, width, height, y, ROW_HEIGHT);
+    this.client = minecraft;
+    ShaftChoice.Section section = null;
+    for (ShaftChoice choice : choices) {
+      if (choice.section() != section) {
+        section = choice.section();
+        addEntry(new HeaderRow(section.title()));
+      }
+      addEntry(new ShaftRow(form, choice));
+    }
+  }
+
+  @Override
+  public int getRowWidth() {
+    return ROW_WIDTH;
+  }
+
+  /** A row of the list. */
+  abstract static class Row extends ContainerObjectSelectionList.Entry<Row> {}
+
+  /** A section title such as "Crystal shafts". */
+  final class HeaderRow extends Row {
+    private final String title;
+
+    HeaderRow(String title) {
+      this.title = title;
+    }
+
+    @Override
+    public void extractContent(
+        GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float delta) {
+      int textWidth = client.font.width(title);
+      graphics.text(
+          client.font,
+          title,
+          getX() + (getWidth() - textWidth) / 2,
+          getY() + (getHeight() - client.font.lineHeight) / 2 + 1,
+          GOLD);
+    }
+
+    @Override
+    public List<? extends GuiEventListener> children() {
+      return List.of();
+    }
+
+    @Override
+    public List<? extends NarratableEntry> narratables() {
+      return List.of();
+    }
+  }
+
+  /** One shaft: its name, an on/off button, and corpse minimum buttons while it is on. */
+  final class ShaftRow extends Row {
+    private final RegistrationForm form;
+    private final ShaftChoice choice;
+    private final Button toggle;
+    private final List<CorpseType> corpses;
+    private final List<Button> corpseButtons = new ArrayList<>();
+
+    ShaftRow(RegistrationForm form, ShaftChoice choice) {
+      this.form = form;
+      this.choice = choice;
+      this.toggle =
+          Button.builder(
+                  Component.empty(),
+                  b -> {
+                    choice.setWaiting(form, !choice.waiting(form));
+                    refresh();
+                  })
+              .size(TOGGLE_WIDTH, 20)
+              .build();
+      this.corpses = choice.takesMinimums() ? RegistrationForm.minimumCorpseTypes() : List.of();
+      for (CorpseType corpse : corpses) {
+        corpseButtons.add(
+            Button.builder(
+                    Component.empty(),
+                    b -> {
+                      int next = form.minimum(choice.family(), corpse) + 1;
+                      if (next > form.maxMinimum(choice.family(), corpse)) {
+                        next = 0;
+                      }
+                      form.setMinimum(choice.family(), corpse, next);
+                      refresh();
+                    })
+                .size(CORPSE_WIDTH, 20)
+                .tooltip(
+                    Tooltip.create(
+                        Component.literal(
+                            "Minimum "
+                                + corpse.displayName()
+                                + " corpses. Click to raise; it goes back to 0 after "
+                                + RegistrationForm.MAX_MINIMUM
+                                + " or when all minimums add up to "
+                                + RegistrationForm.MAX_TOTAL_MINIMUM
+                                + ".")))
+                .build());
+      }
+      refresh();
+    }
+
+    private void refresh() {
+      boolean waiting = choice.waiting(form);
+      toggle.setMessage(
+          waiting
+              ? Component.literal("Waiting").withStyle(ChatFormatting.GREEN)
+              : Component.literal("Off").withStyle(ChatFormatting.GRAY));
+      for (int i = 0; i < corpses.size(); i++) {
+        CorpseType corpse = corpses.get(i);
+        Button button = corpseButtons.get(i);
+        button.visible = waiting;
+        button.setMessage(
+            Component.literal(
+                form.minimum(choice.family(), corpse)
+                    + corpse.displayName().substring(0, 1).toLowerCase(Locale.ROOT)));
+      }
+    }
+
+    @Override
+    public void extractContent(
+        GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float delta) {
+      int y = getY() + (getHeight() - 20) / 2;
+      graphics.text(
+          client.font,
+          choice.name(),
+          getX() + 22,
+          getY() + (getHeight() - client.font.lineHeight) / 2 + 1,
+          CommonColors.WHITE);
+      int right = getX() + getWidth();
+      toggle.setX(right - TOGGLE_WIDTH);
+      toggle.setY(y);
+      toggle.extractRenderState(graphics, mouseX, mouseY, delta);
+      int x = toggle.getX() - 4;
+      for (int i = corpseButtons.size() - 1; i >= 0; i--) {
+        Button button = corpseButtons.get(i);
+        x -= CORPSE_WIDTH + 2;
+        button.setX(x);
+        button.setY(y);
+        button.extractRenderState(graphics, mouseX, mouseY, delta);
+      }
+    }
+
+    @Override
+    public List<? extends GuiEventListener> children() {
+      List<GuiEventListener> children = new ArrayList<>();
+      children.add(toggle);
+      children.addAll(corpseButtons);
+      return children;
+    }
+
+    @Override
+    public List<? extends NarratableEntry> narratables() {
+      List<NarratableEntry> narratables = new ArrayList<>();
+      narratables.add(toggle);
+      narratables.addAll(corpseButtons);
+      return narratables;
+    }
+  }
+}
