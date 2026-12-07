@@ -38,4 +38,10 @@ class ShaftColorsTest {
     assertEquals(ShaftColors.of(row("Umber")), ShaftColors.of(CorpseType.UMBER));
     assertNotEquals(ShaftColors.of(CorpseType.UMBER), ShaftColors.of(CorpseType.TUNGSTEN));
   }
+
+  @Test
+  void littlefootsDenIsNotGemstoneGreen() {
+    assertNotEquals(ShaftColors.of(row("Jade")), ShaftColors.of(row("Littlefoot's Den")));
+    assertNotEquals(ShaftColors.of(row("Peridot")), ShaftColors.of(row("Littlefoot's Den")));
+  }
 }

@@ -66,10 +66,12 @@ final class ApiService {
 
   /**
    * Opens the Better Together screen with the player's registrations. When they can't be loaded,
-   * the screen still opens with the settings, so a wrong server URL can be fixed there.
+   * the screen still opens with the settings, so a wrong server URL can be fixed there. Closing it
+   * goes straight back to the game: the command is typed in the chat screen, which must not come
+   * back with the command still in it.
    */
   void openScreen() {
-    load(client.gui.screen(), null);
+    load(null, null);
   }
 
   /**
