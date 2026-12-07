@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonParseException;
 import io.github.teunschuurmans.bettertogether.BetterTogetherClient;
+import io.github.teunschuurmans.bettertogether.core.hud.HudPosition;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -20,18 +21,34 @@ final class ModConfig {
   boolean hudEnabled = true;
 
   /**
-   * Queue HUD position in GUI pixels from the top-left corner. Below most other mods' top-left
-   * text.
+   * Queue HUD position (US-26): the screen corner it is anchored to, the distance in GUI pixels
+   * from that corner, and its scale. Older configs have only {@code hudX}/{@code hudY}, which then
+   * count from the top left as before.
    */
-  int hudX = 4;
+  String hudCorner = HudPosition.DEFAULT.corner().name();
 
-  int hudY = 60;
+  int hudX = HudPosition.DEFAULT.offsetX();
+
+  int hudY = HudPosition.DEFAULT.offsetY();
+
+  float hudScale = HudPosition.DEFAULT.scale();
 
   /**
    * Better Together server. Until the public server exists (M5) this points at a local {@code
    * docker compose} stack.
    */
   String serverUrl = "http://localhost:8080";
+
+  HudPosition hudPosition() {
+    return new HudPosition(HudPosition.Corner.parse(hudCorner), hudX, hudY, hudScale);
+  }
+
+  void setHudPosition(HudPosition position) {
+    hudCorner = position.corner().name();
+    hudX = position.offsetX();
+    hudY = position.offsetY();
+    hudScale = position.scale();
+  }
 
   private static Path path() {
     return FabricLoader.getInstance().getConfigDir().resolve(BetterTogetherClient.MOD_ID + ".json");

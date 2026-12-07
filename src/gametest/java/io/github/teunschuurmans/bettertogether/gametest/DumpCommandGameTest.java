@@ -20,8 +20,7 @@ public class DumpCommandGameTest implements FabricClientGameTest {
           "bettertogether dump",
           "bettertogether status",
           "bettertogether hud off",
-          "bettertogether hud on",
-          "bettertogether hud move 4 60");
+          "bettertogether hud on");
 
   @Override
   public void runTest(ClientGameTestContext context) {
@@ -72,6 +71,23 @@ public class DumpCommandGameTest implements FabricClientGameTest {
           throw new AssertionError("Chat is missing '" + expected + "'");
         }
       }
+
+      // /bt gui opens the HUD editor (US-26) and it stays open after the chat screen closes.
+      context.runOnClient(client -> client.player.connection.sendCommand("bt gui"));
+      context.waitFor(
+          client ->
+              client.gui.screen() != null
+                  && client
+                      .gui
+                      .screen()
+                      .getTitle()
+                      .getString()
+                      .equals("Better Together HUD editor"),
+          40);
+      context.waitTicks(5);
+      context.runOnClient(client -> client.gui.screen().onClose());
+      context.waitTicks(2);
+
       if (!ChatRecorder.sent().isEmpty()) {
         throw new AssertionError(
             "Better Together commands reached the server: " + ChatRecorder.sent());

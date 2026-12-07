@@ -5,6 +5,7 @@ import io.github.teunschuurmans.bettertogether.core.api.ApiModels;
 import io.github.teunschuurmans.bettertogether.core.api.RegistrationForm;
 import io.github.teunschuurmans.bettertogether.core.api.ShaftChoice;
 import io.github.teunschuurmans.bettertogether.core.text.ChatLine;
+import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -101,7 +102,15 @@ final class BetterTogetherScreen extends Screen {
                   hudEnabled = !hudEnabled;
                   b.setMessage(hudLabel());
                 })
-            .bounds(left, LIST_TOP + 8, 310, BUTTON_HEIGHT)
+            .bounds(left, LIST_TOP + 8, 200, BUTTON_HEIGHT)
+            .build());
+    addRenderableWidget(
+        Button.builder(
+                Component.literal("Move HUD..."),
+                b ->
+                    minecraft.gui.setScreen(
+                        new HudEditorScreen(this, config, api == null ? List.of() : api.waiting())))
+            .bounds(left + 206, LIST_TOP + 8, 104, BUTTON_HEIGHT)
             .build());
 
     EditBox url =

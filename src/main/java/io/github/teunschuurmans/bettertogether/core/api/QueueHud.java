@@ -74,6 +74,31 @@ public final class QueueHud {
     return List.copyOf(result);
   }
 
+  /**
+   * Example blocks for the HUD editor, so the player can place the HUD before they wait for
+   * anything: a gemstone shaft with corpse minimums and a crystal shaft.
+   */
+  public static List<Waiting> sample() {
+    return List.of(
+        new Waiting(
+            "Jade",
+            colorOf("Jade"),
+            List.of(
+                new Part("2l", ShaftColors.of(CorpseType.LAPIS)),
+                new Part("1t", ShaftColors.of(CorpseType.TUNGSTEN))),
+            "12",
+            REGISTERED),
+        new Waiting("Vanguard", colorOf("Vanguard"), List.of(), NO_POSITION, REGISTERED));
+  }
+
+  private static int colorOf(String name) {
+    return ShaftChoice.all().stream()
+        .filter(choice -> choice.name().equals(name))
+        .findFirst()
+        .map(ShaftColors::of)
+        .orElseThrow();
+  }
+
   /** Non-zero corpse minimums as count and first letter, for example {@code 2l} and {@code 1t}. */
   static List<Part> minimums(RegistrationForm form, String family) {
     List<Part> parts = new ArrayList<>();
