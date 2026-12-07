@@ -2,6 +2,7 @@ package io.github.teunschuurmans.bettertogether.client;
 
 import io.github.teunschuurmans.bettertogether.core.api.RegistrationForm;
 import io.github.teunschuurmans.bettertogether.core.api.ShaftChoice;
+import io.github.teunschuurmans.bettertogether.core.api.ShaftIcon;
 import io.github.teunschuurmans.bettertogether.core.shaft.CorpseType;
 import java.util.ArrayList;
 import java.util.List;
