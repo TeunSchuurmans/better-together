@@ -73,9 +73,9 @@ class ShaftChoiceTest {
   }
 
   @Test
-  void onlyGemstoneAndOreRowsTakeMinimums() {
+  void onlyGemstoneRowsTakeMinimums() {
     for (ShaftChoice choice : ShaftChoice.all()) {
-      boolean expected = choice.section() == Section.GEMSTONE || choice.section() == Section.ORE;
+      boolean expected = choice.section() == Section.GEMSTONE;
       assertEquals(expected, choice.takesMinimums(), choice.name());
     }
   }
