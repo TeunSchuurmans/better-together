@@ -145,5 +145,5 @@ checkstyle {
 	maxWarnings = 0
 }
 
-// `./gradlew runClientGameTest -PrecordVideo` also records a video of the run.
+// `./gradlew runClientGameTest -Pvideo` also records a video of the run.
 apply from: "gradle/gametest-video.gradle"

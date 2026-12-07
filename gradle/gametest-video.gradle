@@ -1,5 +1,5 @@
 // Records the screen with ffmpeg while the client game tests run, when asked for with
-// `./gradlew runClientGameTest -PrecordVideo`. ffmpeg must be on the PATH. The video lands in
+// `./gradlew runClientGameTest -Pvideo`. ffmpeg must be on the PATH. The video lands in
 // build/run/clientGameTest/videos/. Test tooling only: nothing here reaches the mod jar.
 abstract class GameTestVideoRecorder implements BuildService<Params>, AutoCloseable {
 	interface Params extends BuildServiceParameters {
@@ -64,7 +64,7 @@ abstract class GameTestVideoRecorder implements BuildService<Params>, AutoClosea
 	}
 }
 
-if (providers.gradleProperty('recordVideo').isPresent()) {
+if (providers.gradleProperty('video').isPresent()) {
 	def recorder = gradle.sharedServices.registerIfAbsent('gameTestVideoRecorder', GameTestVideoRecorder) {
 		parameters.outputDir = layout.buildDirectory.dir('run/clientGameTest/videos')
 	}
