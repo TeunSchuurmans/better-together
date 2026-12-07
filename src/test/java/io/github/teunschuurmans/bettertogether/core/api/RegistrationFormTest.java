@@ -173,8 +173,7 @@ class RegistrationFormTest {
     RegistrationForm form = new RegistrationForm();
     assertThrows(IllegalArgumentException.class, () -> form.setWaiting("Vanguard", true));
     assertThrows(
-        IllegalArgumentException.class,
-        () -> form.setMinimum("Ruby Crystal", CorpseType.LAPIS, 1));
+        IllegalArgumentException.class, () -> form.setMinimum("Ruby Crystal", CorpseType.LAPIS, 1));
   }
 
   @Test

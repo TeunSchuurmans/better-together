@@ -15,8 +15,8 @@ import java.util.Set;
  * What the registration screen edits (US-07, US-08): Vanguard on or off, a set of crystal types,
  * and per gem/ore family whether the player waits for it and the corpse minimums. A family is one
  * gem or ore (Jade covers Jade 1 and Jade 2) and is sent as one request with all its shaft types.
- * Each family has exactly one entry, so the screen can never produce two requests for the same
- * gem or ore; to change the minimums the player edits that entry.
+ * Each family has exactly one entry, so the screen can never produce two requests for the same gem
+ * or ore; to change the minimums the player edits that entry.
  */
 public final class RegistrationForm {
   /** Highest minimum the screen offers per corpse type. */
