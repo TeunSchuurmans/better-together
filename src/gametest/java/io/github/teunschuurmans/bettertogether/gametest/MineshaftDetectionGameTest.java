@@ -32,7 +32,7 @@ public class MineshaftDetectionGameTest implements FabricClientGameTest {
 
     try (TestDedicatedServerContext server = context.worldBuilder().createServer(properties);
         TestDedicatedServerConnection connection = server.connect();
-        LogCapture log = LogCapture.start()) {
+        LogCapture log = LogCapture.attach()) {
       connection.waitForChunksRender();
       MockHypixel hypixel = new MockHypixel(server);
 

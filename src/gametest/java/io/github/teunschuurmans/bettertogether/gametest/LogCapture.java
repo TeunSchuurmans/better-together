@@ -21,7 +21,7 @@ final class LogCapture extends AbstractAppender implements AutoCloseable {
     this.context = context;
   }
 
-  static LogCapture start() {
+  static LogCapture attach() {
     LoggerContext context = (LoggerContext) LogManager.getContext(false);
     LogCapture capture = new LogCapture(context);
     capture.start();
