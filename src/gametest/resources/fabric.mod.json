@@ -14,7 +14,11 @@
 			"io.github.teunschuurmans.bettertogether.gametest.DedicatedServerJoinGameTest",
 			"io.github.teunschuurmans.bettertogether.gametest.MineshaftDetectionGameTest",
 			"io.github.teunschuurmans.bettertogether.gametest.DumpCommandGameTest",
-			"io.github.teunschuurmans.bettertogether.gametest.PartyMockGameTest"
+			"io.github.teunschuurmans.bettertogether.gametest.PartyMockGameTest",
+			"io.github.teunschuurmans.bettertogether.gametest.LoginGameTest"
+		],
+		"preLaunch": [
+			"io.github.teunschuurmans.bettertogether.gametest.MockMojangPreLaunch"
 		]
 	},
 	"depends": {
