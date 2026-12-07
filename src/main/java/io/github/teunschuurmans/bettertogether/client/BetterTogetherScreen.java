@@ -23,6 +23,7 @@ final class BetterTogetherScreen extends Screen {
   private static final int BUTTON_HEIGHT = 20;
   private static final int LIST_TOP = 48;
   private static final int FOOTER = 36;
+  private static final int YELLOW = 0xFFFFFF55;
 
   private final Screen parent;
   private final ModConfig config;
@@ -142,10 +143,10 @@ final class BetterTogetherScreen extends Screen {
             graphics,
             "Could not load your shafts. Check the server URL, then open this screen again.",
             LIST_TOP + 90,
-            ApiService.YELLOW);
+            YELLOW);
       }
     } else if (form == null) {
-      centered(graphics, "Could not load your shafts.", LIST_TOP + 20, ApiService.YELLOW);
+      centered(graphics, "Could not load your shafts.", LIST_TOP + 20, YELLOW);
     }
   }
 
