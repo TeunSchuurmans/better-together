@@ -18,7 +18,6 @@ import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
-import org.lwjgl.glfw.GLFW;
 
 /**
  * The scrolling list of shafts: a header per section (crystal, gemstone, ore, misc), then one row
@@ -31,6 +30,9 @@ final class ShaftList extends ContainerObjectSelectionList<ShaftList.Row> {
   private static final int CORPSE_WIDTH = 22;
   private static final int ICON = 16;
   private static final int GOLD = 0xFFFFAA00;
+
+  /** GLFW mouse button number of the right button. */
+  private static final int RIGHT_BUTTON = 1;
 
   private final Minecraft client;
 
@@ -194,7 +196,7 @@ final class ShaftList extends ContainerObjectSelectionList<ShaftList.Row> {
     /** Right-click on a corpse button lowers that minimum; left clicks go to the buttons. */
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-      if (event.button() == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
+      if (event.button() == RIGHT_BUTTON) {
         for (int i = 0; i < corpseButtons.size(); i++) {
           Button button = corpseButtons.get(i);
           if (button.visible && button.isMouseOver(event.x(), event.y())) {
