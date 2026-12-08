@@ -84,6 +84,14 @@ public enum ShaftType {
     return displayName;
   }
 
+  /**
+   * The server's queue for this type: Vanguard and each crystal type have their own, gem/ore
+   * variants share one per family ({@code ONYX_1} and {@code ONYX_2} are both {@code ONYX}).
+   */
+  public String queueKey() {
+    return name().replaceFirst("_[12]$", "");
+  }
+
   /** The category that decides the invite rules for this shaft. */
   public ShaftCategory category() {
     return category;

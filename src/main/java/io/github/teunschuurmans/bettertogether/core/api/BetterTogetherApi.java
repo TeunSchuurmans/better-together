@@ -76,6 +76,24 @@ public final class BetterTogetherApi {
     return current == null ? null : current.player();
   }
 
+  /**
+   * The Better Together session token for the live queue connection, logging in first when there is
+   * none. Kept in memory only; never log it.
+   */
+  public String sessionToken() throws ApiException {
+    LoginResponse current = session;
+    if (current == null) {
+      login();
+      current = session;
+    }
+    return current.token();
+  }
+
+  /** The base URL of the server, for example {@code http://localhost:8080}. */
+  public String baseUrl() {
+    return baseUrl;
+  }
+
   public Player me() throws ApiException {
     return authed("GET", "/v1/me", null, Player.class);
   }

@@ -1,0 +1,9 @@
+{
+  "type": "offers",
+  "shaftType": "VANGUARD",
+  "slots": 3,
+  "waiters": [
+    { "name": "Waiter_1", "invited": true },
+    { "name": "Waiter_2", "invited": false }
+  ]
+}

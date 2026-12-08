@@ -67,6 +67,11 @@ public record ShaftChoice(Section section, String name, ShaftType type, String f
     return isGemOre() && RegistrationForm.takesMinimums(family);
   }
 
+  /** The server's queue for this row, for example {@code ONYX} or {@code RUBY_CRYSTAL}. */
+  public String queueKey() {
+    return isGemOre() ? RegistrationForm.typesOfFamily(family).get(0).queueKey() : type.queueKey();
+  }
+
   /** Whether the form waits for this shaft. */
   public boolean waiting(RegistrationForm form) {
     if (isGemOre()) {
