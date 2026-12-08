@@ -144,3 +144,6 @@ checkstyle {
 	toolVersion = libs.versions.checkstyle.get()
 	maxWarnings = 0
 }
+
+// `./gradlew runClientGameTest -Pvideo` also records a video of the run.
+apply from: "gradle/gametest-video.gradle"
