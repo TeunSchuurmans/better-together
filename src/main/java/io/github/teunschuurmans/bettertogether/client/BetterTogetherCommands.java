@@ -15,7 +15,7 @@ import net.minecraft.network.chat.Component;
 /**
  * Client-side {@code /bettertogether} commands, also reachable as {@code /bt}. They run on the
  * player's own client and print to their own chat only; nothing is sent to the Minecraft server.
- * {@code login} talks to the Better Together API.
+ * {@code login} talks to the Better Together API; {@code pause} to the live queue.
  */
 final class BetterTogetherCommands {
   private static final int DUMP_COLOR = 0xAAAAAA;
@@ -90,6 +90,13 @@ final class BetterTogetherCommands {
                       return 1;
                     }))
         .then(
+            ClientCommands.literal("pause")
+                .executes(
+                    context -> {
+                      context.getSource().sendFeedback(Chat.component(pauseLine(api)));
+                      return 1;
+                    }))
+        .then(
             ClientCommands.literal("gui")
                 .executes(
                     context -> {
@@ -112,12 +119,30 @@ final class BetterTogetherCommands {
     } else {
       line.text(", logged in as ").value(player.name());
     }
+    if (api.live()) {
+      line.text(", live queue ").value(api.paused() ? "paused" : "on");
+    }
     line.text(" (" + config.serverUrl + ")");
     String message = api.status().message();
     if (!message.isEmpty()) {
       line.text(". " + message);
     }
     return line.build();
+  }
+
+  /** Asks the server to flip pause; the HUD shows the new status when the server confirms it. */
+  static ChatLine pauseLine(ApiService api) {
+    boolean pausing = !api.paused();
+    if (!api.togglePause()) {
+      return ChatLine.error().text("Not connected to the live queue yet.").build();
+    }
+    return pausing
+        ? ChatLine.info()
+            .text("Pausing your queues: no invites and your waiting time stops. ")
+            .value("/bt pause")
+            .text(" again to come back.")
+            .build()
+        : ChatLine.success().text("Back in your queues.").build();
   }
 
   // The HUD switch changes the setting silently: the HUD itself shows the result.

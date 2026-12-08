@@ -118,6 +118,7 @@ final class ShaftList extends ContainerObjectSelectionList<ShaftList.Row> {
     private final List<Button> corpseButtons = new ArrayList<>();
     private final ItemStack icon;
     private final List<ItemStack> corpseIcons = new ArrayList<>();
+    private boolean refused;
 
     ShaftRow(RegistrationForm form, ShaftChoice choice) {
       this.form = form;
@@ -126,10 +127,22 @@ final class ShaftList extends ContainerObjectSelectionList<ShaftList.Row> {
           Button.builder(
                   Component.empty(),
                   b -> {
-                    choice.setWaiting(form, !choice.waiting(form));
+                    boolean on = !choice.waiting(form);
+                    // The server refuses a fourth queue; say so here instead of on save.
+                    refused = on && !form.canWaitInMore();
+                    if (!refused) {
+                      choice.setWaiting(form, on);
+                    }
                     refresh();
                   })
               .size(TOGGLE_WIDTH, 20)
+              .tooltip(
+                  Tooltip.create(
+                      Component.literal(
+                          "Wait in at most "
+                              + RegistrationForm.MAX_QUEUES
+                              + " queues. Each crystal, each gemstone or ore and Vanguard count"
+                              + " as one.")))
               .build();
       this.corpses = choice.takesMinimums() ? RegistrationForm.minimumCorpseTypes() : List.of();
       this.icon = IconStacks.create(client, ShaftIcon.of(choice));
@@ -161,9 +174,12 @@ final class ShaftList extends ContainerObjectSelectionList<ShaftList.Row> {
     private void refresh() {
       boolean waiting = choice.waiting(form);
       toggle.setMessage(
-          waiting
-              ? Component.literal("Waiting").withStyle(ChatFormatting.GREEN)
-              : Component.literal("Off").withStyle(ChatFormatting.GRAY));
+          refused
+              ? Component.literal("Max " + RegistrationForm.MAX_QUEUES)
+                  .withStyle(ChatFormatting.RED)
+              : waiting
+                  ? Component.literal("Waiting").withStyle(ChatFormatting.GREEN)
+                  : Component.literal("Off").withStyle(ChatFormatting.GRAY));
       for (int i = 0; i < corpses.size(); i++) {
         CorpseType corpse = corpses.get(i);
         Button button = corpseButtons.get(i);

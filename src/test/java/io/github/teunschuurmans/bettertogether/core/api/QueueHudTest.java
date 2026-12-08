@@ -71,4 +71,49 @@ class QueueHudTest {
         List.of("Jade | 2l, 1t", "Queue: #12", "Status: registered"), sample.get(0).lines());
     assertEquals("Vanguard", sample.get(1).lines().get(0));
   }
+
+  @Test
+  void showsLivePlacesPerQueue() {
+    RegistrationForm form = new RegistrationForm();
+    form.setVanguard(true);
+    form.setWaiting("Onyx", true);
+    WsModels.Queues queues =
+        new WsModels.Queues(
+            "queues",
+            false,
+            List.of(
+                new WsModels.QueueEntry("VANGUARD", 4, 9, "WAITING"),
+                new WsModels.QueueEntry("ONYX", null, 2, "INVITE_PENDING")));
+
+    List<QueueHud.Waiting> blocks = QueueHud.from(form.toList(), queues, true);
+
+    assertEquals(List.of("Onyx", "Queue: -", "Status: invite pending"), blocks.get(0).lines());
+    assertEquals(List.of("Vanguard", "Queue: #4", "Status: waiting"), blocks.get(1).lines());
+  }
+
+  @Test
+  void saysPausedFromTheServer() {
+    RegistrationForm form = new RegistrationForm();
+    form.setVanguard(true);
+    WsModels.Queues queues =
+        new WsModels.Queues(
+            "queues", true, List.of(new WsModels.QueueEntry("VANGUARD", null, 3, "PAUSED")));
+
+    assertEquals(
+        List.of("Vanguard", "Queue: -", "Status: paused"),
+        QueueHud.from(form.toList(), queues, true).getFirst().lines());
+  }
+
+  @Test
+  void saysOfflineWithoutOldPlacesWhenNotConnected() {
+    RegistrationForm form = new RegistrationForm();
+    form.setVanguard(true);
+    WsModels.Queues queues =
+        new WsModels.Queues(
+            "queues", false, List.of(new WsModels.QueueEntry("VANGUARD", 4, 9, "WAITING")));
+
+    assertEquals(
+        List.of("Vanguard", "Queue: -", "Status: offline"),
+        QueueHud.from(form.toList(), queues, false).getFirst().lines());
+  }
 }

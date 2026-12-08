@@ -251,6 +251,17 @@ public final class RegistrationForm {
     return Math.min(MAX_MINIMUM, MAX_TOTAL_MINIMUM - (total(family) - minimum(family, corpse)));
   }
 
+  /**
+   * Most queues a player may wait in (balancing, Teun 2026-12-07); the server refuses more.
+   * Vanguard, each crystal and each gem/ore family count as one.
+   */
+  public static final int MAX_QUEUES = 3;
+
+  /** Whether one more shaft can be turned on. */
+  public boolean canWaitInMore() {
+    return queueCount() < MAX_QUEUES;
+  }
+
   /** Number of queues this form puts the player in, for the save message. */
   public int queueCount() {
     return (vanguard ? 1 : 0) + crystals.size() + gemOre.size();
