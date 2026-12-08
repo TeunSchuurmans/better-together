@@ -34,10 +34,20 @@ public record ChatLine(Kind kind, List<Part> parts) {
     }
   }
 
-  /** A run of text in one colour. */
-  public record Part(String text, int color, boolean bold) {
+  /** Green, for a button the player can click. */
+  public static final int BUTTON = 0x55FF55;
+
+  /**
+   * A run of text in one colour. When {@code command} is set the text is a button: the game runs
+   * that command only when the player clicks it, and {@code hover} explains what it does.
+   */
+  public record Part(String text, int color, boolean bold, String command, String hover) {
     public Part {
       Objects.requireNonNull(text, "text");
+    }
+
+    public Part(String text, int color, boolean bold) {
+      this(text, color, bold, null, null);
     }
   }
 
@@ -88,6 +98,21 @@ public record ChatLine(Kind kind, List<Part> parts) {
     /** Adds a value (a name, a number) in bold white. */
     public Builder value(String value) {
       parts.add(new Part(value, VALUE, true));
+      return this;
+    }
+
+    /**
+     * Adds a {@code [label]} button that runs {@code command} when the player clicks it. The mod
+     * never runs it on its own.
+     */
+    public Builder button(String label, String command, String hover) {
+      parts.add(
+          new Part(
+              "[" + label + "]",
+              BUTTON,
+              true,
+              Objects.requireNonNull(command, "command"),
+              Objects.requireNonNull(hover, "hover")));
       return this;
     }
 

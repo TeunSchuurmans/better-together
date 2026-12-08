@@ -5,6 +5,7 @@ import io.github.teunschuurmans.bettertogether.core.shaft.Corpse;
 import io.github.teunschuurmans.bettertogether.core.shaft.ScoreboardShaftParser;
 import io.github.teunschuurmans.bettertogether.core.shaft.ShaftTracker;
 import io.github.teunschuurmans.bettertogether.core.shaft.ShaftTracker.Change;
+import io.github.teunschuurmans.bettertogether.core.shaft.ShaftType;
 import io.github.teunschuurmans.bettertogether.core.shaft.TabListCorpseParser;
 import java.util.List;
 import java.util.Optional;
@@ -14,7 +15,7 @@ import org.slf4j.LoggerFactory;
 
 /**
  * Reads the sidebar and tab list a few times a second, feeds the shaft tracker, and keeps the
- * shaft's corpse list. Read-only: it never sends chat, commands or packets.
+ * shaft's corpse list. Read-only: it never sends chat, commands or packets to Minecraft.
  */
 final class ShaftDetector {
   private static final Logger LOGGER = LoggerFactory.getLogger(BetterTogetherClient.MOD_ID);
@@ -22,9 +23,19 @@ final class ShaftDetector {
   /** Ticks between reads: 5 ticks is four reads a second. */
   private static final int READ_INTERVAL_TICKS = 5;
 
+  /** Gets every read, for the live queue's sighting reports. */
+  interface Reader {
+    void read(Optional<ShaftType> current, Optional<String> server, List<Corpse> corpses);
+  }
+
   private final ShaftTracker tracker = new ShaftTracker();
+  private final Reader reader;
   private List<Corpse> corpses = List.of();
   private int ticks;
+
+  ShaftDetector(Reader reader) {
+    this.reader = reader;
+  }
 
   ShaftTracker tracker() {
     return tracker;
@@ -40,7 +51,8 @@ final class ShaftDetector {
       return;
     }
     ticks = 0;
-    Optional<String> code = ScoreboardShaftParser.findCode(SidebarReader.read(client));
+    List<String> sidebar = SidebarReader.read(client);
+    Optional<String> code = ScoreboardShaftParser.findCode(sidebar);
     for (Change change : tracker.update(code)) {
       switch (change) {
         case Change.Entered entered ->
@@ -54,5 +66,6 @@ final class ShaftDetector {
         tracker.current().isPresent()
             ? TabListCorpseParser.parse(TabListReader.read(client))
             : List.of();
+    reader.read(tracker.current(), ScoreboardShaftParser.findServer(sidebar), corpses);
   }
 }
