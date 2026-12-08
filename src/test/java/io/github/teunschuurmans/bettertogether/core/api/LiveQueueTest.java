@@ -18,6 +18,7 @@ class LiveQueueTest {
   private int changes;
   private int welcomes;
   private final List<WsModels.Offers> offers = new ArrayList<>();
+  private final List<WsModels.Invited> invites = new ArrayList<>();
   private final LiveQueue live =
       new LiveQueue(
           new LiveQueue.Listener() {
@@ -44,6 +45,11 @@ class LiveQueueTest {
             @Override
             public void offers(WsModels.Offers update) {
               offers.add(update);
+            }
+
+            @Override
+            public void invited(WsModels.Invited invited) {
+              invites.add(invited);
             }
           },
           () -> now);
@@ -180,5 +186,7 @@ class LiveQueueTest {
 
     assertEquals(1, welcomes);
     assertEquals(1, offers.size());
+    live.onInvited(new WsModels.Invited("invited", "Finder", null, "2026-12-08T21:00:00Z"));
+    assertEquals(1, invites.size());
   }
 }

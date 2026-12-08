@@ -32,6 +32,9 @@ public final class LiveQueue implements QueueSocket.Events {
 
     /** The waiters the player, as a finder, may invite now. */
     default void offers(WsModels.Offers offers) {}
+
+    /** A finder invites the player, as a waiter. */
+    default void invited(WsModels.Invited invited) {}
   }
 
   private final Listener listener;
@@ -145,6 +148,11 @@ public final class LiveQueue implements QueueSocket.Events {
   @Override
   public void onOffers(WsModels.Offers offers) {
     listener.offers(offers);
+  }
+
+  @Override
+  public void onInvited(WsModels.Invited invited) {
+    listener.invited(invited);
   }
 
   @Override

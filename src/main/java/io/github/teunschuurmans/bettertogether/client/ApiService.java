@@ -16,6 +16,7 @@ import io.github.teunschuurmans.bettertogether.core.api.QueueSocket;
 import io.github.teunschuurmans.bettertogether.core.api.RegistrationForm;
 import io.github.teunschuurmans.bettertogether.core.api.WsModels;
 import io.github.teunschuurmans.bettertogether.core.party.PartyChat;
+import io.github.teunschuurmans.bettertogether.core.party.WaiterBook;
 import io.github.teunschuurmans.bettertogether.core.shaft.Corpse;
 import io.github.teunschuurmans.bettertogether.core.shaft.ShaftType;
 import io.github.teunschuurmans.bettertogether.core.text.ChatLine;
@@ -52,6 +53,7 @@ final class ApiService {
   // Finder state; touched on the render thread only.
   private final FinderReports finder = new FinderReports();
   private final OfferBook offers = new OfferBook();
+  private final WaiterBook waiter = new WaiterBook(System::currentTimeMillis);
   private final ExecutorService executor =
       Executors.newSingleThreadExecutor(
           runnable -> {
@@ -186,11 +188,15 @@ final class ApiService {
     offers.onCommand(command).ifPresent(this::send);
   }
 
-  /** A Hypixel line arrived; when it confirms the player invited an offered waiter, report it. */
+  /**
+   * A Hypixel line arrived. As a finder: it may confirm an invite the player sent. As a waiter: it
+   * may show the finder's invite or that the player joined their party. Read-only.
+   */
   void onGameMessage(String message) {
     PartyChat.invite(message)
         .flatMap(invite -> offers.onInviteConfirmed(invite.invitee()))
         .ifPresent(this::send);
+    waiter.onChat(message).forEach(this::send);
   }
 
   private void send(Object message) {
@@ -346,6 +352,15 @@ final class ApiService {
             if (sighting != null) {
               send(sighting);
             }
+          });
+    }
+
+    @Override
+    public void invited(WsModels.Invited invited) {
+      client.execute(
+          () -> {
+            ApiService.this.tell(WaiterBook.headsUp(invited));
+            waiter.onInvited(invited).forEach(ApiService.this::send);
           });
     }
 

@@ -29,4 +29,23 @@ class PartyChatTest {
   void ignoresOtherChat() {
     assertEquals(Optional.empty(), PartyChat.invite("Finder: I invited Waiter to the party!"));
   }
+
+  @Test
+  void readsWhoInvitedThePlayer() {
+    String message =
+        "§9§m-----\n§b[MVP§c+§b] Finder §ehas invited you to join their party!\n"
+            + "§eYou have §c60 §eseconds to accept. §6Click here to join!\n§9§m-----";
+    assertEquals(Optional.of("Finder"), PartyChat.invitedBy(message));
+    assertEquals(
+        Optional.of("Player0"),
+        PartyChat.invitedBy("Player0 has invited you to join their party!"));
+  }
+
+  @Test
+  void readsWhosePartyThePlayerJoined() {
+    assertEquals(
+        Optional.of("Finder"), PartyChat.joinedPartyOf("You have joined [MVP+] Finder's party!"));
+    assertEquals(Optional.of("Bot"), PartyChat.joinedPartyOf("You have joined Bot's party!"));
+    assertEquals(Optional.empty(), PartyChat.joinedPartyOf("Finder joined the party."));
+  }
 }
