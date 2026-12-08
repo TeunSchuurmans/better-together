@@ -1,0 +1,76 @@
+// Records the screen with ffmpeg while the client game tests run, when asked for with
+// `./gradlew runClientGameTest -Pvideo`. ffmpeg must be on the PATH. The video lands in
+// build/run/clientGameTest/videos/. Test tooling only: nothing here reaches the mod jar.
+abstract class GameTestVideoRecorder implements BuildService<Params>, AutoCloseable {
+	interface Params extends BuildServiceParameters {
+		DirectoryProperty getOutputDir()
+	}
+
+	private Process ffmpeg
+	private File video
+
+	synchronized void start() {
+		File dir = parameters.outputDir.get().asFile
+		dir.mkdirs()
+		video = new File(dir, "gametest-${new Date().format('yyyy-MM-dd_HH-mm-ss')}.mp4")
+		List<String> command = ['ffmpeg', '-y', '-loglevel', 'error'] + screenInput() + [
+			'-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2',
+			'-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '28', '-pix_fmt', 'yuv420p',
+			video.absolutePath,
+		]
+		try {
+			ffmpeg = new ProcessBuilder(command)
+					.redirectErrorStream(true)
+					.redirectOutput(new File(dir, 'ffmpeg.log'))
+					.start()
+			println "Recording the game tests to ${video}"
+		} catch (IOException e) {
+			println "Not recording: ffmpeg was not found on the PATH (${e.message})"
+		}
+	}
+
+	private static List<String> screenInput() {
+		String os = System.getProperty('os.name').toLowerCase()
+		if (os.contains('win')) {
+			return ['-f', 'gdigrab', '-framerate', '30', '-i', 'desktop']
+		}
+		if (os.contains('mac')) {
+			return ['-f', 'avfoundation', '-framerate', '30', '-capture_cursor', '1', '-i', '1:none']
+		}
+		return ['-f', 'x11grab', '-framerate', '30', '-i', System.getenv('DISPLAY') ?: ':0']
+	}
+
+	/** Lets ffmpeg finish the file: "q" on its input, then a hard stop if it hangs. */
+	synchronized void stop() {
+		if (ffmpeg == null) {
+			return
+		}
+		try {
+			ffmpeg.outputStream.write('q'.bytes)
+			ffmpeg.outputStream.flush()
+		} catch (IOException ignored) {
+			// ffmpeg already exited; its log says why.
+		}
+		if (!ffmpeg.waitFor(20, java.util.concurrent.TimeUnit.SECONDS)) {
+			ffmpeg.destroy()
+		}
+		println(ffmpeg.exitValue() == 0 ? "Video saved: ${video}" : "ffmpeg failed, see ${video.parentFile}/ffmpeg.log")
+		ffmpeg = null
+	}
+
+	@Override
+	void close() {
+		stop()
+	}
+}
+
+if (providers.gradleProperty('video').isPresent()) {
+	def recorder = gradle.sharedServices.registerIfAbsent('gameTestVideoRecorder', GameTestVideoRecorder) {
+		parameters.outputDir = layout.buildDirectory.dir('run/clientGameTest/videos')
+	}
+	tasks.named('runClientGameTest') {
+		usesService(recorder)
+		doFirst { recorder.get().start() }
+		doLast { recorder.get().stop() }
+	}
+}
