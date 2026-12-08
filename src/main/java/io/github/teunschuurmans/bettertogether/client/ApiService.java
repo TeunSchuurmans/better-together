@@ -7,8 +7,12 @@ import io.github.teunschuurmans.bettertogether.core.api.BetterTogetherApi;
 import io.github.teunschuurmans.bettertogether.core.api.ConnectionStatus;
 import io.github.teunschuurmans.bettertogether.core.api.HypixelAddress;
 import io.github.teunschuurmans.bettertogether.core.api.JdkHttpTransport;
+import io.github.teunschuurmans.bettertogether.core.api.JdkWsTransport;
+import io.github.teunschuurmans.bettertogether.core.api.LiveQueue;
 import io.github.teunschuurmans.bettertogether.core.api.QueueHud;
+import io.github.teunschuurmans.bettertogether.core.api.QueueSocket;
 import io.github.teunschuurmans.bettertogether.core.api.RegistrationForm;
+import io.github.teunschuurmans.bettertogether.core.api.WsModels;
 import io.github.teunschuurmans.bettertogether.core.text.ChatLine;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -23,7 +27,8 @@ import org.slf4j.LoggerFactory;
 
 /**
  * Runs API calls on a background thread and tells the player about connection changes once, with a
- * line in their own chat. Logs in automatically only when the player joins Hypixel.
+ * line in their own chat. Logs in automatically only when the player joins Hypixel, and keeps the
+ * live queue connection open while they are there.
  */
 final class ApiService {
   private static final Logger LOGGER = LoggerFactory.getLogger(BetterTogetherClient.MOD_ID);
@@ -35,6 +40,9 @@ final class ApiService {
 
   private final ConnectionStatus status = new ConnectionStatus();
   private volatile List<QueueHud.Waiting> waiting = List.of();
+  private volatile ApiModels.RegistrationList registrations;
+  private final LiveQueue live = new LiveQueue(new LiveListener(), System::currentTimeMillis);
+  private volatile QueueSocket socket;
   private final ExecutorService executor =
       Executors.newSingleThreadExecutor(
           runnable -> {
@@ -58,6 +66,9 @@ final class ApiService {
     api =
         new BetterTogetherApi(
             config.serverUrl, new JdkHttpTransport(), new MinecraftSessionJoiner(client));
+    closeSocket();
+    live.reset();
+    socket = new QueueSocket(config.serverUrl, new JdkWsTransport(), new Tokens(), live);
   }
 
   /**
@@ -108,11 +119,73 @@ final class ApiService {
   void onJoinServer() {
     ServerData server = client.getCurrentServer();
     if (server == null || !HypixelAddress.matches(server.ip)) {
+      live.stop();
+      closeSocket();
       return;
     }
+    live.start();
     if (!api.isLoggedIn() && status.mayRetry(System.currentTimeMillis())) {
       loginAndLoad();
     }
+  }
+
+  /**
+   * Called when the player leaves a server: the live queue closes, so their place stops growing.
+   */
+  void onDisconnect() {
+    live.stop();
+    closeSocket();
+  }
+
+  /** Each client tick: opens the live queue connection when it should be open and is not. */
+  void onEndTick(Minecraft ignored) {
+    if (!live.beginConnect(api.isLoggedIn(), status.mayRetry(System.currentTimeMillis()))) {
+      return;
+    }
+    QueueSocket current = socket;
+    submit(
+            a -> {
+              current.connect();
+              return Boolean.TRUE;
+            },
+            ok -> {})
+        .whenComplete(
+            (ok, e) -> {
+              if (e == null) {
+                live.connected();
+              } else {
+                live.connectFailed();
+              }
+            });
+  }
+
+  private void closeSocket() {
+    QueueSocket current = socket;
+    if (current != null) {
+      current.close();
+    }
+  }
+
+  /**
+   * Flips pause for all the player's queues ({@code /bt pause}). While paused their waiting time
+   * does not grow and they get no invites.
+   *
+   * @return false when the live queue is not connected
+   */
+  boolean togglePause() {
+    WsModels.SetPaused message = live.togglePause();
+    QueueSocket current = socket;
+    return message != null && current != null && current.send(message);
+  }
+
+  /** Whether the player's queues are paused, as the server last said. */
+  boolean paused() {
+    return live.paused();
+  }
+
+  /** Whether the live queue is connected. */
+  boolean live() {
+    return live.live();
   }
 
   /** Logs in, then loads the registrations for the queue HUD. */
@@ -127,7 +200,13 @@ final class ApiService {
 
   /** Keeps the player's registrations for the queue HUD; call on the render thread. */
   void remember(ApiModels.RegistrationList list) {
-    waiting = QueueHud.from(list);
+    registrations = list;
+    refresh();
+  }
+
+  /** Rebuilds the HUD blocks from the registrations and the live places; render thread only. */
+  private void refresh() {
+    waiting = live.hud(registrations);
   }
 
   /** The shafts the player waits for, for the queue HUD; empty when not logged in. */
@@ -184,5 +263,38 @@ final class ApiService {
    */
   void tell(ChatLine line) {
     Chat.show(client, line);
+  }
+
+  /** The live queue's session token: the API's, which logs in first when needed. Never logged. */
+  private final class Tokens implements QueueSocket.TokenSource {
+    @Override
+    public String token() throws ApiException {
+      return api.sessionToken();
+    }
+
+    @Override
+    public void invalidate() {
+      api.logout();
+    }
+  }
+
+  /** Brings live queue changes to the render thread and the player's chat. */
+  private final class LiveListener implements LiveQueue.Listener {
+    @Override
+    public void changed() {
+      client.execute(ApiService.this::refresh);
+    }
+
+    @Override
+    public void failed(ApiException e) {
+      if (status.onFailure(e, System.currentTimeMillis())) {
+        tell(describe(e));
+      }
+    }
+
+    @Override
+    public void tell(ChatLine line) {
+      ApiService.this.tell(line);
+    }
   }
 }

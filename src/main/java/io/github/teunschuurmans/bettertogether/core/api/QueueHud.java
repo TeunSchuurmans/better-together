@@ -2,13 +2,14 @@ package io.github.teunschuurmans.bettertogether.core.api;
 
 import io.github.teunschuurmans.bettertogether.core.shaft.CorpseType;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 /**
  * Builds the queue HUD: one block per shaft the player waits for, so the wording is tested without
- * the game. Until the queue exists on the server (M3), the position is unknown and the status is
- * "registered".
+ * the game. Places and status come from the live queue (M3); without it the status says offline.
  */
 public final class QueueHud {
   /** Shown as the queue position until the server sends one. */
@@ -62,16 +63,46 @@ public final class QueueHud {
    * a block each, gemstone and ore shafts one per gem or ore.
    */
   public static List<Waiting> from(ApiModels.RegistrationList list) {
+    return from(list, null, true);
+  }
+
+  /** Shown while the live queue is not connected (US-27: no old places). */
+  public static final String OFFLINE = "offline";
+
+  /**
+   * The blocks with the live places from the server's last {@code queues} message (US-27). While
+   * {@code live} is false every block says offline and shows no place.
+   */
+  public static List<Waiting> from(
+      ApiModels.RegistrationList list, WsModels.Queues queues, boolean live) {
     RegistrationForm form = RegistrationForm.from(list);
+    Map<String, WsModels.QueueEntry> places = new HashMap<>();
+    if (live && queues != null && queues.queues() != null) {
+      for (WsModels.QueueEntry entry : queues.queues()) {
+        places.put(entry.queue(), entry);
+      }
+    }
     List<Waiting> result = new ArrayList<>();
     for (ShaftChoice choice : ShaftChoice.all()) {
       if (choice.waiting(form)) {
         List<Part> minimums = choice.isGemOre() ? minimums(form, choice.family()) : List.of();
-        result.add(
-            new Waiting(choice.name(), ShaftColors.of(choice), minimums, NO_POSITION, REGISTERED));
+        WsModels.QueueEntry place = places.get(choice.queueKey());
+        String position =
+            place == null || place.position() == null
+                ? NO_POSITION
+                : String.valueOf(place.position());
+        String status = !live ? OFFLINE : place == null ? REGISTERED : status(place.status());
+        result.add(new Waiting(choice.name(), ShaftColors.of(choice), minimums, position, status));
       }
     }
     return List.copyOf(result);
+  }
+
+  /** The server's status as the HUD words it: waiting, invite pending or paused. */
+  static String status(String serverStatus) {
+    return serverStatus == null
+        ? REGISTERED
+        : serverStatus.toLowerCase(Locale.ROOT).replace('_', ' ');
   }
 
   /**

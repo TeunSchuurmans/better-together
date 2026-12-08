@@ -297,4 +297,16 @@ class RegistrationFormTest {
     form.lowerMinimum("Jade", CorpseType.LAPIS);
     assertEquals(1, form.minimum("Jade", CorpseType.LAPIS));
   }
+
+  @Test
+  void allowsAtMostThreeQueues() {
+    RegistrationForm form = new RegistrationForm();
+    form.setVanguard(true);
+    form.setCrystal(ShaftType.OPAL_CRYSTAL, true);
+    assertTrue(form.canWaitInMore());
+    form.setWaiting("Onyx", true);
+
+    assertEquals(RegistrationForm.MAX_QUEUES, form.queueCount());
+    assertFalse(form.canWaitInMore());
+  }
 }

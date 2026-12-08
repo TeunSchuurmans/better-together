@@ -30,7 +30,9 @@ public final class ClientSetup {
     ClientTickEvents.END_CLIENT_TICK.register(detector::onEndTick);
     ClientTickEvents.END_CLIENT_TICK.register(openKey::onEndTick);
     ClientTickEvents.END_CLIENT_TICK.register(NextTickScreen::onEndTick);
+    ClientTickEvents.END_CLIENT_TICK.register(api::onEndTick);
     ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> api.onJoinServer());
+    ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> api.onDisconnect());
     HudElementRegistry.attachElementBefore(
         VanillaHudElements.CHAT,
         Identifier.fromNamespaceAndPath(BetterTogetherClient.MOD_ID, "queue"),
