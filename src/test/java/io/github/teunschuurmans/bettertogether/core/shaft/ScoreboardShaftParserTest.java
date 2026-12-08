@@ -59,4 +59,19 @@ class ScoreboardShaftParserTest {
     assertEquals(
         Optional.of("NEWX_1"), ScoreboardShaftParser.findCode(List.of("12/06/2026 m1A NEWX_1")));
   }
+
+  @Test
+  void readsTheServerIdFromTheShaftLine() throws IOException {
+    assertEquals(
+        Optional.of("m119AB"),
+        ScoreboardShaftParser.findServer(List.of("§7 12/06/2026 §8m119AB §8JASP_C ")));
+    assertEquals(Optional.of("m237G"), ScoreboardShaftParser.findServer(fixture("peridot-1.txt")));
+  }
+
+  @Test
+  void hasNoServerOutsideAShaftOrForAnOddId() {
+    assertEquals(Optional.empty(), ScoreboardShaftParser.findServer(List.of("12/06/2026 m119AB")));
+    assertEquals(
+        Optional.empty(), ScoreboardShaftParser.findServer(List.of("12/06/2026 m1-19AB ONYX_1")));
+  }
 }

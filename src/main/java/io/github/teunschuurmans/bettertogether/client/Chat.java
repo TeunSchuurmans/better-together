@@ -4,8 +4,10 @@ import io.github.teunschuurmans.bettertogether.BetterTogetherClient;
 import io.github.teunschuurmans.bettertogether.core.text.ChatLine;
 import io.github.teunschuurmans.bettertogether.core.text.Gradient;
 import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
+import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
@@ -47,11 +49,21 @@ final class Chat {
   static Component component(ChatLine line) {
     MutableComponent text = prefix();
     for (ChatLine.Part part : line.parts()) {
-      text.append(
-          Component.literal(part.text())
-              .withStyle(style -> style.withColor(part.color()).withBold(part.bold())));
+      text.append(Component.literal(part.text()).withStyle(style -> styleOf(style, part)));
     }
     return text;
+  }
+
+  // A button runs its command only when the player clicks it (the game handles the click).
+  private static Style styleOf(Style style, ChatLine.Part part) {
+    Style result = style.withColor(part.color()).withBold(part.bold());
+    if (part.command() != null) {
+      result =
+          result
+              .withClickEvent(new ClickEvent.RunCommand(part.command()))
+              .withHoverEvent(new HoverEvent.ShowText(Component.literal(part.hover())));
+    }
+    return result;
   }
 
   /** Shows the line in the player's own chat; safe to call from any thread. */

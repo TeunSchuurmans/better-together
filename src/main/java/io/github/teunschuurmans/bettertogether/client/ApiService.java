@@ -5,16 +5,23 @@ import io.github.teunschuurmans.bettertogether.core.api.ApiException;
 import io.github.teunschuurmans.bettertogether.core.api.ApiModels;
 import io.github.teunschuurmans.bettertogether.core.api.BetterTogetherApi;
 import io.github.teunschuurmans.bettertogether.core.api.ConnectionStatus;
+import io.github.teunschuurmans.bettertogether.core.api.FinderReports;
 import io.github.teunschuurmans.bettertogether.core.api.HypixelAddress;
 import io.github.teunschuurmans.bettertogether.core.api.JdkHttpTransport;
 import io.github.teunschuurmans.bettertogether.core.api.JdkWsTransport;
 import io.github.teunschuurmans.bettertogether.core.api.LiveQueue;
+import io.github.teunschuurmans.bettertogether.core.api.OfferBook;
 import io.github.teunschuurmans.bettertogether.core.api.QueueHud;
 import io.github.teunschuurmans.bettertogether.core.api.QueueSocket;
 import io.github.teunschuurmans.bettertogether.core.api.RegistrationForm;
 import io.github.teunschuurmans.bettertogether.core.api.WsModels;
+import io.github.teunschuurmans.bettertogether.core.party.PartyChat;
+import io.github.teunschuurmans.bettertogether.core.party.WaiterBook;
+import io.github.teunschuurmans.bettertogether.core.shaft.Corpse;
+import io.github.teunschuurmans.bettertogether.core.shaft.ShaftType;
 import io.github.teunschuurmans.bettertogether.core.text.ChatLine;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -43,6 +50,10 @@ final class ApiService {
   private volatile ApiModels.RegistrationList registrations;
   private final LiveQueue live = new LiveQueue(new LiveListener(), System::currentTimeMillis);
   private volatile QueueSocket socket;
+  // Finder state; touched on the render thread only.
+  private final FinderReports finder = new FinderReports();
+  private final OfferBook offers = new OfferBook();
+  private final WaiterBook waiter = new WaiterBook(System::currentTimeMillis);
   private final ExecutorService executor =
       Executors.newSingleThreadExecutor(
           runnable -> {
@@ -157,6 +168,42 @@ final class ApiService {
                 live.connectFailed();
               }
             });
+  }
+
+  /**
+   * Each read of the sidebar and tab list: tells the live queue about the shaft the player found,
+   * so waiters can be offered. Render thread.
+   */
+  void onShaftRead(Optional<ShaftType> current, Optional<String> server, List<Corpse> corpses) {
+    for (Object message : finder.update(current, server, corpses)) {
+      if (message instanceof WsModels.LeftShaft) {
+        offers.clear();
+      }
+      send(message);
+    }
+  }
+
+  /** The player sent a command; when it invites an offered waiter, the server hears of it. */
+  void onCommand(String command) {
+    offers.onCommand(command).ifPresent(this::send);
+  }
+
+  /**
+   * A Hypixel line arrived. As a finder: it may confirm an invite the player sent. As a waiter: it
+   * may show the finder's invite or that the player joined their party. Read-only.
+   */
+  void onGameMessage(String message) {
+    PartyChat.invite(message)
+        .flatMap(invite -> offers.onInviteConfirmed(invite.invitee()))
+        .ifPresent(this::send);
+    waiter.onChat(message).forEach(this::send);
+  }
+
+  private void send(Object message) {
+    QueueSocket current = socket;
+    if (current != null) {
+      current.send(message);
+    }
   }
 
   private void closeSocket() {
@@ -295,6 +342,37 @@ final class ApiService {
     @Override
     public void tell(ChatLine line) {
       ApiService.this.tell(line);
+    }
+
+    @Override
+    public void welcomed() {
+      client.execute(
+          () -> {
+            WsModels.Sighting sighting = finder.current();
+            if (sighting != null) {
+              send(sighting);
+            }
+          });
+    }
+
+    @Override
+    public void invited(WsModels.Invited invited) {
+      client.execute(
+          () -> {
+            ApiService.this.tell(WaiterBook.headsUp(invited));
+            waiter.onInvited(invited).forEach(ApiService.this::send);
+          });
+    }
+
+    @Override
+    public void offers(WsModels.Offers update) {
+      client.execute(
+          () -> {
+            ChatLine line = offers.onOffers(update);
+            if (line != null) {
+              ApiService.this.tell(line);
+            }
+          });
     }
   }
 }

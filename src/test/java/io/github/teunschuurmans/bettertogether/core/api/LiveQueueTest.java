@@ -16,6 +16,9 @@ class LiveQueueTest {
   private final List<ApiException> failures = new ArrayList<>();
   private final List<ChatLine> told = new ArrayList<>();
   private int changes;
+  private int welcomes;
+  private final List<WsModels.Offers> offers = new ArrayList<>();
+  private final List<WsModels.Invited> invites = new ArrayList<>();
   private final LiveQueue live =
       new LiveQueue(
           new LiveQueue.Listener() {
@@ -32,6 +35,21 @@ class LiveQueueTest {
             @Override
             public void tell(ChatLine line) {
               told.add(line);
+            }
+
+            @Override
+            public void welcomed() {
+              welcomes++;
+            }
+
+            @Override
+            public void offers(WsModels.Offers update) {
+              offers.add(update);
+            }
+
+            @Override
+            public void invited(WsModels.Invited invited) {
+              invites.add(invited);
             }
           },
           () -> now);
@@ -158,5 +176,17 @@ class LiveQueueTest {
     live.onError(new WsModels.Error("error", "rate_limited", "Slow down."));
     live.onError(new WsModels.Error("error", "invalid_message", "Unknown type."));
     assertEquals(1, told.size());
+  }
+
+  @Test
+  void passesWelcomesAndOffersOn() {
+    live.start();
+    connect();
+    live.onOffers(new WsModels.Offers("offers", null, 1, List.of()));
+
+    assertEquals(1, welcomes);
+    assertEquals(1, offers.size());
+    live.onInvited(new WsModels.Invited("invited", "Finder", null, "2026-12-08T21:00:00Z"));
+    assertEquals(1, invites.size());
   }
 }

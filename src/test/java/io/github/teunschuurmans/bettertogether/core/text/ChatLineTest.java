@@ -33,4 +33,15 @@ class ChatLineTest {
     assertTrue(ChatLine.Kind.SUCCESS.color() != ChatLine.Kind.ERROR.color());
     assertFalse(ChatLine.Kind.ERROR.color() == ChatLine.VALUE);
   }
+
+  @Test
+  void buttonCarriesItsCommandAndHover() {
+    ChatLine line = ChatLine.info().button("Invite", "/p invite Alice", "Click to invite.").build();
+
+    ChatLine.Part button = line.parts().getFirst();
+    assertEquals("[Invite]", button.text());
+    assertEquals("/p invite Alice", button.command());
+    assertEquals("Click to invite.", button.hover());
+    assertEquals(ChatLine.BUTTON, button.color());
+  }
 }
