@@ -2,6 +2,7 @@ package io.github.teunschuurmans.bettertogether.client;
 
 import io.github.teunschuurmans.bettertogether.core.api.ApiException;
 import io.github.teunschuurmans.bettertogether.core.api.ApiModels;
+import io.github.teunschuurmans.bettertogether.core.api.ConnectionText;
 import io.github.teunschuurmans.bettertogether.core.api.RegistrationForm;
 import io.github.teunschuurmans.bettertogether.core.api.ShaftChoice;
 import io.github.teunschuurmans.bettertogether.core.text.ChatLine;
@@ -147,11 +148,22 @@ final class BetterTogetherScreen extends Screen {
           left,
           LIST_TOP + 40,
           0xFFA0A0A0);
+      if (api != null) {
+        ConnectionText.Label status =
+            ConnectionText.label(api.status().state(), api.live(), api.paused());
+        graphics.text(font, "Status: ", left, LIST_TOP + 78, 0xFFA0A0A0);
+        graphics.text(
+            font,
+            status.text(),
+            left + font.width("Status: "),
+            LIST_TOP + 78,
+            0xFF000000 | status.color());
+      }
       if (form == null) {
         centered(
             graphics,
             "Could not load your shafts. Check the server URL, then open this screen again.",
-            LIST_TOP + 90,
+            LIST_TOP + 100,
             YELLOW);
       }
     } else if (form == null) {

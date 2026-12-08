@@ -5,6 +5,7 @@ import io.github.teunschuurmans.bettertogether.core.api.ApiException;
 import io.github.teunschuurmans.bettertogether.core.api.ApiModels;
 import io.github.teunschuurmans.bettertogether.core.api.BetterTogetherApi;
 import io.github.teunschuurmans.bettertogether.core.api.ConnectionStatus;
+import io.github.teunschuurmans.bettertogether.core.api.ConnectionText;
 import io.github.teunschuurmans.bettertogether.core.api.FinderReports;
 import io.github.teunschuurmans.bettertogether.core.api.HypixelAddress;
 import io.github.teunschuurmans.bettertogether.core.api.JdkHttpTransport;
@@ -276,15 +277,16 @@ final class ApiService {
         () -> {
           try {
             T value = call.run(api);
+            ConnectionStatus.State before = status.state();
             if (status.onSuccess()) {
-              tell(ChatLine.success().text("Back online.").build());
+              tellIfAny(ConnectionText.recovered(before));
             }
             client.execute(() -> onSuccess.accept(value));
             result.complete(value);
           } catch (ApiException e) {
             LOGGER.info("Better Together API call failed: {}", e.code());
             if (status.onFailure(e, System.currentTimeMillis())) {
-              tell(describe(e));
+              tellIfAny(ConnectionText.failure(e));
             }
             result.completeExceptionally(e);
           } catch (RuntimeException e) {
@@ -295,13 +297,11 @@ final class ApiService {
     return result;
   }
 
-  static ChatLine describe(ApiException e) {
-    if (e.isOffline()) {
-      return ChatLine.info()
-          .text("Server offline. It retries by itself; the game keeps working.")
-          .build();
+  // Offline is shown in the HUD and settings, not in chat (Teun, 2026-12-08).
+  private void tellIfAny(ChatLine line) {
+    if (line != null) {
+      tell(line);
     }
-    return ChatLine.error().text(e.getMessage()).build();
   }
 
   /**
@@ -335,7 +335,7 @@ final class ApiService {
     @Override
     public void failed(ApiException e) {
       if (status.onFailure(e, System.currentTimeMillis())) {
-        tell(describe(e));
+        tellIfAny(ConnectionText.failure(e));
       }
     }
 
