@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.5.0](https://github.com/TeunSchuurmans/better-together/compare/v0.4.1...v0.5.0) (2026-12-08)
+
+
+### Features
+
+* **api:** live queue WebSocket client and contract tests ([#68](https://github.com/TeunSchuurmans/better-together/issues/68)) ([586902e](https://github.com/TeunSchuurmans/better-together/commit/586902eca0fd4596832f8fb7b8be20e09f9a2689))
+* **chat:** [BetterTogether] prefix, fewer messages and /bt alias ([#62](https://github.com/TeunSchuurmans/better-together/issues/62)) ([1e493e4](https://github.com/TeunSchuurmans/better-together/commit/1e493e4aae9785df08b3948f61348d11039dd523))
+* **hud:** drag and scroll the queue HUD in a HUD editor ([#64](https://github.com/TeunSchuurmans/better-together/issues/64)) ([889888c](https://github.com/TeunSchuurmans/better-together/commit/889888cef8e254206928f92520cf20662acd405f))
+* **queue:** live queue places on the HUD, /bt pause and a 3-queue limit ([#69](https://github.com/TeunSchuurmans/better-together/issues/69)) ([3d8e8d2](https://github.com/TeunSchuurmans/better-together/commit/3d8e8d22a8d40a915738680c1c0a31fbaf3cfc82))
+* **queue:** waiter gets an invite heads-up and reports seen and joined ([#71](https://github.com/TeunSchuurmans/better-together/issues/71)) ([71b66ef](https://github.com/TeunSchuurmans/better-together/commit/71b66eff39a564127c6da21da365b8c1b03607dd))
+
+
+### Bug Fixes
+
+* **chat:** put the icon inside the prefix brackets ([#65](https://github.com/TeunSchuurmans/better-together/issues/65)) ([66b17cd](https://github.com/TeunSchuurmans/better-together/commit/66b17cda2da8099b078bb6b835f1f3490c62f626))
+
 ## [0.4.1](https://github.com/TeunSchuurmans/better-together/compare/v0.4.0...v0.4.1) (2026-12-07)
 
 
