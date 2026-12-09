@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.1](https://github.com/TeunSchuurmans/better-together/compare/v0.5.0...v0.5.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* **chat:** show connection status in settings instead of an offline chat line ([#72](https://github.com/TeunSchuurmans/better-together/issues/72)) ([b6203aa](https://github.com/TeunSchuurmans/better-together/commit/b6203aaa43b76899dbcf05c91be388b3c18af2e1))
+* **screen:** disable shafts at the 3-queue limit instead of a stuck "Max 3" ([#73](https://github.com/TeunSchuurmans/better-together/issues/73)) ([20aed32](https://github.com/TeunSchuurmans/better-together/commit/20aed32e202459a8450db7e33f0710ec1f396092))
+
 ## [0.5.0](https://github.com/TeunSchuurmans/better-together/compare/v0.4.1...v0.5.0) (2026-12-08)
 
 
