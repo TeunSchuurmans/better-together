@@ -75,6 +75,14 @@ final class ShaftList extends ContainerObjectSelectionList<ShaftList.Row> {
     return ROW_WIDTH;
   }
 
+  private void refreshAll() {
+    for (Row row : children()) {
+      if (row instanceof ShaftRow shaftRow) {
+        shaftRow.refresh();
+      }
+    }
+  }
+
   /** A row of the list. */
   abstract static class Row extends ContainerObjectSelectionList.Entry<Row> {}
 
@@ -118,7 +126,6 @@ final class ShaftList extends ContainerObjectSelectionList<ShaftList.Row> {
     private final List<Button> corpseButtons = new ArrayList<>();
     private final ItemStack icon;
     private final List<ItemStack> corpseIcons = new ArrayList<>();
-    private boolean refused;
 
     ShaftRow(RegistrationForm form, ShaftChoice choice) {
       this.form = form;
@@ -127,13 +134,9 @@ final class ShaftList extends ContainerObjectSelectionList<ShaftList.Row> {
           Button.builder(
                   Component.empty(),
                   b -> {
-                    boolean on = !choice.waiting(form);
-                    // The server refuses a fourth queue; say so here instead of on save.
-                    refused = on && !form.canWaitInMore();
-                    if (!refused) {
-                      choice.setWaiting(form, on);
-                    }
-                    refresh();
+                    choice.setWaiting(form, !choice.waiting(form));
+                    // Turning one on or off can fill or free the last queue for every row.
+                    refreshAll();
                   })
               .size(TOGGLE_WIDTH, 20)
               .tooltip(
@@ -141,8 +144,8 @@ final class ShaftList extends ContainerObjectSelectionList<ShaftList.Row> {
                       Component.literal(
                           "Wait in at most "
                               + RegistrationForm.MAX_QUEUES
-                              + " queues. Each crystal, each gemstone or ore and Vanguard count"
-                              + " as one.")))
+                              + " queues; turn one off to pick another. Each crystal, each"
+                              + " gemstone or ore and Vanguard count as one.")))
               .build();
       this.corpses = choice.takesMinimums() ? RegistrationForm.minimumCorpseTypes() : List.of();
       this.icon = IconStacks.create(client, ShaftIcon.of(choice));
@@ -173,10 +176,13 @@ final class ShaftList extends ContainerObjectSelectionList<ShaftList.Row> {
 
     private void refresh() {
       boolean waiting = choice.waiting(form);
+      // The server refuses a fourth queue: at the limit, the shafts that are off can't be picked
+      // until one is turned off again.
+      boolean full = !waiting && !form.canWaitInMore();
+      toggle.active = !full;
       toggle.setMessage(
-          refused
+          full
               ? Component.literal("Max " + RegistrationForm.MAX_QUEUES)
-                  .withStyle(ChatFormatting.RED)
               : waiting
                   ? Component.literal("Waiting").withStyle(ChatFormatting.GREEN)
                   : Component.literal("Off").withStyle(ChatFormatting.GRAY));
