@@ -1,24 +1,34 @@
 package io.github.teunschuurmans.bettertogether.client;
 
+import com.mojang.blaze3d.Blaze3D;
+import io.github.teunschuurmans.bettertogether.BetterTogetherClient;
 import io.github.teunschuurmans.bettertogether.core.api.ApiException;
 import io.github.teunschuurmans.bettertogether.core.api.ApiModels;
 import io.github.teunschuurmans.bettertogether.core.api.ConnectionText;
 import io.github.teunschuurmans.bettertogether.core.api.RegistrationForm;
 import io.github.teunschuurmans.bettertogether.core.api.ShaftChoice;
+import io.github.teunschuurmans.bettertogether.core.text.AboutText;
 import io.github.teunschuurmans.bettertogether.core.text.ChatLine;
+import java.net.URI;
 import java.util.List;
+import net.fabricmc.loader.api.FabricLoader;
+import net.fabricmc.loader.api.ModContainer;
+import net.fabricmc.loader.api.metadata.ModMetadata;
+import net.fabricmc.loader.api.metadata.Person;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.CommonColors;
 
 /**
- * The Better Together screen (US-08) with two tabs: the shafts the player waits for, in one list
- * with a section per kind of shaft, and the mod's settings. Save and quit saves the settings and
- * sends the whole registration list to the server once; Cancel and Escape forget the changes.
+ * The Better Together screen (US-08) with three tabs: the shafts the player waits for, in one list
+ * with a section per kind of shaft, the mod's settings, and an About page with the version and
+ * links. Save and quit saves the settings and sends the whole registration list to the server once;
+ * Cancel and Escape forget the changes.
  */
 final class BetterTogetherScreen extends Screen {
   private static final int TAB_WIDTH = 100;
@@ -26,13 +36,31 @@ final class BetterTogetherScreen extends Screen {
   private static final int LIST_TOP = 48;
   private static final int FOOTER = 36;
   private static final int YELLOW = 0xFFFFFF55;
+  private static final int GREY = 0xFFA0A0A0;
+  private static final int ABOUT_WIDTH = 300;
+  private static final int LINE_HEIGHT = 11;
+
+  /** The screen's tabs, left to right. */
+  enum Tab {
+    SHAFTS("Shafts"),
+    SETTINGS("Settings"),
+    ABOUT("About");
+
+    private final String label;
+
+    Tab(String label) {
+      this.label = label;
+    }
+  }
 
   private final Screen parent;
   private final ModConfig config;
   private final ApiService api;
   private final RegistrationForm form;
 
-  private boolean settingsTab;
+  private final AboutText about = readAbout();
+  private Tab tab;
+  private List<String> descriptionLines = List.of();
   private boolean hudEnabled;
   private String serverUrl;
 
@@ -45,7 +73,7 @@ final class BetterTogetherScreen extends Screen {
     this.form = form;
     this.hudEnabled = config.hudEnabled;
     this.serverUrl = config.serverUrl;
-    this.settingsTab = form == null;
+    this.tab = form == null ? Tab.SETTINGS : Tab.SHAFTS;
   }
 
   /**
@@ -60,23 +88,22 @@ final class BetterTogetherScreen extends Screen {
 
   @Override
   protected void init() {
-    int tabsLeft = width / 2 - TAB_WIDTH - 2;
-    Button shafts =
-        Button.builder(Component.literal("Shafts"), b -> switchTab(false))
-            .bounds(tabsLeft, 22, TAB_WIDTH, BUTTON_HEIGHT)
-            .build();
-    Button settings =
-        Button.builder(Component.literal("Settings"), b -> switchTab(true))
-            .bounds(tabsLeft + TAB_WIDTH + 4, 22, TAB_WIDTH, BUTTON_HEIGHT)
-            .build();
-    // The open tab's button is greyed out, like a selected tab.
-    shafts.active = settingsTab;
-    settings.active = !settingsTab;
-    addRenderableWidget(shafts);
-    addRenderableWidget(settings);
+    Tab[] tabs = Tab.values();
+    int tabsLeft = width / 2 - (tabs.length * (TAB_WIDTH + 4) - 4) / 2;
+    for (Tab t : tabs) {
+      Button button =
+          Button.builder(Component.literal(t.label), b -> switchTab(t))
+              .bounds(tabsLeft + t.ordinal() * (TAB_WIDTH + 4), 22, TAB_WIDTH, BUTTON_HEIGHT)
+              .build();
+      // The open tab's button is greyed out, like a selected tab.
+      button.active = t != tab;
+      addRenderableWidget(button);
+    }
 
-    if (settingsTab) {
+    if (tab == Tab.SETTINGS) {
       initSettings();
+    } else if (tab == Tab.ABOUT) {
+      initAbout();
     } else if (form != null) {
       addRenderableWidget(
           new ShaftList(
@@ -122,6 +149,64 @@ final class BetterTogetherScreen extends Screen {
     addRenderableWidget(url);
   }
 
+  private void initAbout() {
+    descriptionLines = AboutText.wrap(about.description(), ABOUT_WIDTH, font::width);
+    int y = aboutButtonsY();
+    int left = width / 2 - 155;
+    if (about.sourceUrl() != null) {
+      addRenderableWidget(
+          Button.builder(Component.literal("GitHub"), b -> openLink(about.sourceUrl()))
+              .bounds(left, y, 152, BUTTON_HEIGHT)
+              .build());
+    }
+    if (about.issuesUrl() != null) {
+      addRenderableWidget(
+          Button.builder(Component.literal("Report a bug"), b -> openLink(about.issuesUrl()))
+              .bounds(left + 158, y, 152, BUTTON_HEIGHT)
+              .build());
+    }
+  }
+
+  /** Heading, a gap, the description, a gap, the credits, a gap, then the link buttons. */
+  private int aboutButtonsY() {
+    return LIST_TOP + 8 + LINE_HEIGHT * (descriptionLines.size() + 4) + 6;
+  }
+
+  /** Opens a link after the game's usual "are you sure" screen, then comes back here. */
+  private void openLink(String url) {
+    URI uri = URI.create(url);
+    minecraft.gui.setScreen(
+        new ConfirmLinkScreen(
+            open -> {
+              if (open) {
+                Blaze3D.openUri(uri);
+              }
+              minecraft.gui.setScreen(this);
+            },
+            uri,
+            true));
+  }
+
+  /** Reads the About text from the mod's own metadata (fabric.mod.json). */
+  private static AboutText readAbout() {
+    return FabricLoader.getInstance()
+        .getModContainer(BetterTogetherClient.MOD_ID)
+        .map(ModContainer::getMetadata)
+        .map(BetterTogetherScreen::aboutFrom)
+        .orElseGet(() -> new AboutText(null, null, null, null, null, null, null));
+  }
+
+  private static AboutText aboutFrom(ModMetadata meta) {
+    return new AboutText(
+        meta.getName(),
+        meta.getVersion().getFriendlyString(),
+        meta.getDescription(),
+        meta.getAuthors().stream().map(Person::getName).toList(),
+        String.join(", ", meta.getLicense()),
+        meta.getContact().get("sources").orElse(null),
+        meta.getContact().get("issues").orElse(null));
+  }
+
   private Component hudLabel() {
     return Component.literal("Queue HUD: ")
         .append(
@@ -130,8 +215,8 @@ final class BetterTogetherScreen extends Screen {
                 : Component.literal("Off").withStyle(ChatFormatting.RED));
   }
 
-  void switchTab(boolean settings) {
-    settingsTab = settings;
+  void switchTab(Tab tab) {
+    this.tab = tab;
     rebuildWidgets();
   }
 
@@ -140,18 +225,16 @@ final class BetterTogetherScreen extends Screen {
       GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
     super.extractRenderState(graphics, mouseX, mouseY, delta);
     centered(graphics, title.getString(), 8, CommonColors.WHITE);
-    if (settingsTab) {
+    if (tab == Tab.ABOUT) {
+      renderAbout(graphics);
+    } else if (tab == Tab.SETTINGS) {
       int left = width / 2 - 155;
       graphics.text(
-          font,
-          "Server URL (leave as is unless you run a test server)",
-          left,
-          LIST_TOP + 40,
-          0xFFA0A0A0);
+          font, "Server URL (leave as is unless you run a test server)", left, LIST_TOP + 40, GREY);
       if (api != null) {
         ConnectionText.Label status =
             ConnectionText.label(api.status().state(), api.live(), api.paused());
-        graphics.text(font, "Status: ", left, LIST_TOP + 78, 0xFFA0A0A0);
+        graphics.text(font, "Status: ", left, LIST_TOP + 78, GREY);
         graphics.text(
             font,
             status.text(),
@@ -169,6 +252,18 @@ final class BetterTogetherScreen extends Screen {
     } else if (form == null) {
       centered(graphics, "Could not load your shafts.", LIST_TOP + 20, YELLOW);
     }
+  }
+
+  private void renderAbout(GuiGraphicsExtractor graphics) {
+    int y = LIST_TOP + 8;
+    centered(graphics, about.heading(), y, YELLOW);
+    y += LINE_HEIGHT * 2;
+    for (String line : descriptionLines) {
+      centered(graphics, line, y, GREY);
+      y += LINE_HEIGHT;
+    }
+    y += LINE_HEIGHT;
+    centered(graphics, about.credits(), y, CommonColors.WHITE);
   }
 
   private void centered(GuiGraphicsExtractor graphics, String text, int y, int color) {
