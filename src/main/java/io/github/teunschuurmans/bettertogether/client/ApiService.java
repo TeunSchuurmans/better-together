@@ -187,13 +187,15 @@ final class ApiService {
   }
 
   /**
-   * A Hypixel line arrived. As a finder: it may confirm an invite the player sent. As a waiter: it
-   * may show the finder's invite or that the player joined their party. Read-only.
+   * A Hypixel line arrived. As a finder: it may confirm an invite the player sent, or that an
+   * invited waiter joined. As a waiter: it may show the finder's invite or that the player joined
+   * their party. Read-only.
    */
   void onGameMessage(String message) {
     PartyChat.invite(message)
         .flatMap(invite -> offers.onInviteConfirmed(invite.invitee()))
         .ifPresent(this::send);
+    PartyChat.memberJoined(message).flatMap(offers::onMemberJoined).ifPresent(this::send);
     waiter.onChat(message).forEach(this::send);
   }
 

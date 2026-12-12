@@ -50,6 +50,7 @@ class WsContractExamplesTest {
     assertSameJson("ws-invite-sent.json", new WsModels.InviteSent("Waiter_1"));
     assertSameJson("ws-invite-seen.json", new WsModels.InviteSeen("Finder_1"));
     assertSameJson("ws-party-joined.json", new WsModels.PartyJoined("Finder_1"));
+    assertSameJson("ws-member-joined.json", new WsModels.MemberJoined("Waiter_1"));
   }
 
   @Test

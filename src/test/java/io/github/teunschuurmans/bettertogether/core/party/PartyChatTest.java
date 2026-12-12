@@ -78,4 +78,13 @@ class PartyChatTest {
     String message = SEPARATOR + "\nYou have joined [VIP] NotSam1rt7h's party!\n" + SEPARATOR;
     assertEquals(Optional.of("NotSam1rt7h"), PartyChat.joinedPartyOf(message));
   }
+
+  @Test
+  void readsCapturedMemberJoin() {
+    // Captured 2026-12-12 as the party leader; the player's name is replaced.
+    String message = SEPARATOR + "\n[VIP] Waiter_1 joined the party.\n" + SEPARATOR;
+    assertEquals(Optional.of("Waiter_1"), PartyChat.memberJoined(message));
+    assertEquals(Optional.of("Bot"), PartyChat.memberJoined("Bot joined the party."));
+    assertEquals(Optional.empty(), PartyChat.memberJoined("Bot: Waiter_1 joined the party."));
+  }
 }

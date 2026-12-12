@@ -1,9 +1,11 @@
 package io.github.teunschuurmans.bettertogether.core.api;
 
 import io.github.teunschuurmans.bettertogether.core.text.ChatLine;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Matcher;
@@ -41,6 +43,9 @@ public final class OfferBook {
   private WsModels.Offers offers;
   private final Set<String> shown = new HashSet<>();
   private final Set<String> reported = new HashSet<>();
+  // Waiters this player invited through the mod, until Hypixel says they joined. Kept when the
+  // player leaves the shaft: a waiter may join a moment later.
+  private final Map<String, String> awaitingJoin = new HashMap<>();
 
   /**
    * Keeps the latest offers and returns a chat line when there is a waiter the player has not seen
@@ -48,6 +53,9 @@ public final class OfferBook {
    */
   public ChatLine onOffers(WsModels.Offers update) {
     offers = update;
+    update.waiters().stream()
+        .filter(WsModels.OfferedWaiter::invited)
+        .forEach(waiter -> awaitingJoin.put(key(waiter.name()), waiter.name()));
     List<WsModels.OfferedWaiter> open =
         update.waiters().stream().filter(waiter -> !waiter.invited()).toList();
     boolean news = false;
@@ -95,12 +103,21 @@ public final class OfferBook {
     return report(invitee);
   }
 
+  /**
+   * The waiter Hypixel says joined the player's party, when the player invited them through the
+   * mod: the server pays points only once both mods report the join.
+   */
+  public Optional<WsModels.MemberJoined> onMemberJoined(String name) {
+    return Optional.ofNullable(awaitingJoin.remove(key(name))).map(WsModels.MemberJoined::new);
+  }
+
   private Optional<WsModels.InviteSent> report(String name) {
     if (offers == null) {
       return Optional.empty();
     }
     for (WsModels.OfferedWaiter waiter : offers.waiters()) {
       if (key(waiter.name()).equals(key(name)) && !waiter.invited() && reported.add(key(name))) {
+        awaitingJoin.put(key(name), waiter.name());
         return Optional.of(new WsModels.InviteSent(waiter.name()));
       }
     }
