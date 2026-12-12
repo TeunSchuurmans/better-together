@@ -83,7 +83,7 @@ public class SettingsScreenGameTest implements FabricClientGameTest {
 
   /**
    * Clicks Jade's Lapis slider with the real mouse: three quarters along sets 3, the left end sets
-   * 0 ("Any").
+   * 0 ("0 Lapis").
    */
   private static void clickLapisSlider(ClientGameTestContext context, RegistrationForm form) {
     context.runOnClient(
@@ -102,8 +102,8 @@ public class SettingsScreenGameTest implements FabricClientGameTest {
         context.computeOnClient(
             client ->
                 jadeRow(shaftList(client.gui.screen())).lapisSlider().getMessage().getString());
-    if (!label.equals("Any")) {
-      throw new AssertionError("Slider at 0 should say Any, got " + label);
+    if (!label.equals("0 Lapis")) {
+      throw new AssertionError("Slider at 0 should say 0 Lapis, got " + label);
     }
   }
 
