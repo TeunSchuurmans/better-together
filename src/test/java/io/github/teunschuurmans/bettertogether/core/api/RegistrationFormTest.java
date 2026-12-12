@@ -293,8 +293,8 @@ class RegistrationFormTest {
   }
 
   @Test
-  void sliderLabelSaysAnyForZero() {
-    assertEquals("Any", RegistrationForm.minimumLabel(0));
+  void sliderLabelShowsTheMinimum() {
+    assertEquals("0 Lapis", RegistrationForm.minimumLabel(0));
     assertEquals("1 Lapis", RegistrationForm.minimumLabel(1));
     assertEquals("4 Lapis", RegistrationForm.minimumLabel(4));
   }

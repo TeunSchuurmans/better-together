@@ -219,12 +219,7 @@ final class ShaftList extends ContainerObjectSelectionList<ShaftList.Row> {
           RegistrationForm.positionOf(form.minimum(family, CorpseType.LAPIS)));
       this.form = form;
       this.family = family;
-      setTooltip(
-          Tooltip.create(
-              Component.literal(
-                  "Minimum Lapis corpses in the shaft, 0 to "
-                      + RegistrationForm.MAX_MINIMUM
-                      + ". Any means every shaft of this type.")));
+      setTooltip(Tooltip.create(Component.literal("Minimum amount of Lapis corpses in the shaft")));
       updateMessage();
     }
 

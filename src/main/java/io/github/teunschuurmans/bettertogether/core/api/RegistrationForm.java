@@ -227,9 +227,9 @@ public final class RegistrationForm {
     return Math.clamp(minimum, 0, MAX_MINIMUM) / (double) MAX_MINIMUM;
   }
 
-  /** The slider label: "Any" for 0, else for example "2 Lapis". */
+  /** The slider label, for example "0 Lapis" or "2 Lapis". */
   public static String minimumLabel(int minimum) {
-    return minimum <= 0 ? "Any" : minimum + " " + CorpseType.LAPIS.displayName();
+    return Math.clamp(minimum, 0, MAX_MINIMUM) + " " + CorpseType.LAPIS.displayName();
   }
 
   /** The highest value {@link #setMinimum} would accept for this corpse type right now. */
