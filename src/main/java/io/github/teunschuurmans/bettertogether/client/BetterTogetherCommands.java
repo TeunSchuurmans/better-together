@@ -3,6 +3,7 @@ package io.github.teunschuurmans.bettertogether.client;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import io.github.teunschuurmans.bettertogether.BetterTogetherClient;
+import io.github.teunschuurmans.bettertogether.core.api.ServerAddress;
 import io.github.teunschuurmans.bettertogether.core.shaft.DumpReport;
 import io.github.teunschuurmans.bettertogether.core.text.ChatLine;
 import java.util.List;
@@ -65,7 +66,7 @@ final class BetterTogetherCommands {
             ClientCommands.literal("status")
                 .executes(
                     context -> {
-                      context.getSource().sendFeedback(Chat.component(statusLine(api, config)));
+                      context.getSource().sendFeedback(Chat.component(statusLine(api)));
                       return 1;
                     }))
         .then(
@@ -110,7 +111,7 @@ final class BetterTogetherCommands {
                 .then(ClientCommands.literal("off").executes(context -> setHud(config, false))));
   }
 
-  static ChatLine statusLine(ApiService api, ModConfig config) {
+  static ChatLine statusLine(ApiService api) {
     var player = api.api().player();
     String state = api.status().state().name().toLowerCase(Locale.ROOT).replace('_', ' ');
     ChatLine.Builder line = ChatLine.info().text("Status: ").value(state);
@@ -122,7 +123,9 @@ final class BetterTogetherCommands {
     if (api.live()) {
       line.text(", live queue ").value(api.paused() ? "paused" : "on");
     }
-    line.text(" (" + config.serverUrl + ")");
+    if (ServerAddress.overridden()) {
+      line.text(" (custom server " + api.serverUrl() + ")");
+    }
     String message = api.status().message();
     if (!message.isEmpty()) {
       line.text(". " + message);

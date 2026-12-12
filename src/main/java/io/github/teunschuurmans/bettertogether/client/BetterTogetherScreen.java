@@ -18,7 +18,6 @@ import net.fabricmc.loader.api.metadata.Person;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -62,7 +61,6 @@ final class BetterTogetherScreen extends Screen {
   private Tab tab;
   private List<String> descriptionLines = List.of();
   private boolean hudEnabled;
-  private String serverUrl;
 
   private BetterTogetherScreen(
       Screen parent, ModConfig config, ApiService api, RegistrationForm form) {
@@ -72,7 +70,6 @@ final class BetterTogetherScreen extends Screen {
     this.api = api;
     this.form = form;
     this.hudEnabled = config.hudEnabled;
-    this.serverUrl = config.serverUrl;
     this.tab = form == null ? Tab.SETTINGS : Tab.SHAFTS;
   }
 
@@ -80,7 +77,7 @@ final class BetterTogetherScreen extends Screen {
    * Builds the screen.
    *
    * @param form the player's registrations, or null when they could not be loaded (then the
-   *     settings tab opens, so a wrong server URL can be fixed)
+   *     settings tab opens)
    */
   static Screen create(Screen parent, ModConfig config, ApiService api, RegistrationForm form) {
     return new BetterTogetherScreen(parent, config, api, form);
@@ -140,13 +137,6 @@ final class BetterTogetherScreen extends Screen {
                         new HudEditorScreen(this, config, api == null ? List.of() : api.waiting())))
             .bounds(left + 206, LIST_TOP + 8, 104, BUTTON_HEIGHT)
             .build());
-
-    EditBox url =
-        new EditBox(font, left, LIST_TOP + 52, 310, BUTTON_HEIGHT, Component.literal("Server URL"));
-    url.setMaxLength(256);
-    url.setValue(serverUrl);
-    url.setResponder(value -> serverUrl = value);
-    addRenderableWidget(url);
   }
 
   private void initAbout() {
@@ -229,24 +219,22 @@ final class BetterTogetherScreen extends Screen {
       renderAbout(graphics);
     } else if (tab == Tab.SETTINGS) {
       int left = width / 2 - 155;
-      graphics.text(
-          font, "Server URL (leave as is unless you run a test server)", left, LIST_TOP + 40, GREY);
       if (api != null) {
         ConnectionText.Label status =
             ConnectionText.label(api.status().state(), api.live(), api.paused());
-        graphics.text(font, "Status: ", left, LIST_TOP + 78, GREY);
+        graphics.text(font, "Status: ", left, LIST_TOP + 40, GREY);
         graphics.text(
             font,
             status.text(),
             left + font.width("Status: "),
-            LIST_TOP + 78,
+            LIST_TOP + 40,
             0xFF000000 | status.color());
       }
       if (form == null) {
         centered(
             graphics,
-            "Could not load your shafts. Check the server URL, then open this screen again.",
-            LIST_TOP + 100,
+            "Could not load your shafts. Try opening this screen again later.",
+            LIST_TOP + 62,
             YELLOW);
       }
     } else if (form == null) {
@@ -272,9 +260,7 @@ final class BetterTogetherScreen extends Screen {
 
   private void saveAndClose() {
     config.hudEnabled = hudEnabled;
-    config.serverUrl = serverUrl.trim();
     config.save();
-    api.reconfigure(config);
     if (form != null) {
       save(api, form);
     }

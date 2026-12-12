@@ -12,7 +12,11 @@ import net.fabricmc.loader.api.FabricLoader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/** Player settings, stored as {@code config/bettertogether.json}. */
+/**
+ * Player settings, stored as {@code config/bettertogether.json}. The server is not a setting (see
+ * {@link io.github.teunschuurmans.bettertogether.core.api.ServerAddress}): a {@code serverUrl} left
+ * in an older file is ignored and dropped on the next save.
+ */
 final class ModConfig {
   private static final Logger LOGGER = LoggerFactory.getLogger(BetterTogetherClient.MOD_ID);
   private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
@@ -32,12 +36,6 @@ final class ModConfig {
   int hudY = HudPosition.DEFAULT.offsetY();
 
   float hudScale = HudPosition.DEFAULT.scale();
-
-  /**
-   * Better Together server. Until the public server exists (M5) this points at a local {@code
-   * docker compose} stack.
-   */
-  String serverUrl = "http://localhost:8080";
 
   HudPosition hudPosition() {
     return new HudPosition(HudPosition.Corner.parse(hudCorner), hudX, hudY, hudScale);
