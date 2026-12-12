@@ -114,9 +114,7 @@ public final class QueueHud {
         new Waiting(
             "Jade",
             colorOf("Jade"),
-            List.of(
-                new Part("2l", ShaftColors.of(CorpseType.LAPIS)),
-                new Part("1t", ShaftColors.of(CorpseType.TUNGSTEN))),
+            List.of(new Part("2l", ShaftColors.of(CorpseType.LAPIS))),
             "12",
             REGISTERED),
         new Waiting("Vanguard", colorOf("Vanguard"), List.of(), NO_POSITION, REGISTERED));
@@ -130,7 +128,7 @@ public final class QueueHud {
         .orElseThrow();
   }
 
-  /** Non-zero corpse minimums as count and first letter, for example {@code 2l} and {@code 1t}. */
+  /** Non-zero corpse minimums as count and first letter, for example {@code 2l}. */
   static List<Part> minimums(RegistrationForm form, String family) {
     List<Part> parts = new ArrayList<>();
     for (CorpseType corpse : RegistrationForm.minimumCorpseTypes()) {

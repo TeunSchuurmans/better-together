@@ -5,7 +5,7 @@
     {
       "category": "GEMSTONE_ORE",
       "shaftTypes": ["ONYX_1", "ONYX_2"],
-      "minCorpses": { "LAPIS": 1, "TUNGSTEN": 1 }
+      "minCorpses": { "LAPIS": 2 }
     }
   ]
 }

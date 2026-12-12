@@ -6,6 +6,7 @@ import io.github.teunschuurmans.bettertogether.core.api.ShaftChoice;
 import io.github.teunschuurmans.bettertogether.core.shaft.CorpseType;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 
@@ -22,7 +23,6 @@ public class SettingsScreenGameTest implements FabricClientGameTest {
     form.setVanguard(true);
     form.setWaiting("Jade", true);
     form.setMinimum("Jade", CorpseType.LAPIS, 2);
-    form.setMinimum("Jade", CorpseType.TUNGSTEN, 1);
 
     context.runOnClient(
         client ->
@@ -42,9 +42,16 @@ public class SettingsScreenGameTest implements FabricClientGameTest {
             throw new AssertionError(
                 "Expected " + expected + " rows, got " + list.children().size());
           }
+          // Lapis-only minimums: gem rows show one slider at the saved value, ores none.
+          AbstractSliderButton lapis = jadeRow(list).lapisSlider();
+          if (lapis == null || !lapis.getMessage().getString().equals("2 Lapis")) {
+            throw new AssertionError(
+                "Jade should show a Lapis slider at 2, got "
+                    + (lapis == null ? "none" : lapis.getMessage().getString()));
+          }
         });
     context.takeScreenshot("settings-screen-shafts");
-    clickCorpseButtons(context, form);
+    clickLapisSlider(context, form);
 
     context.runOnClient(
         client ->
@@ -75,10 +82,10 @@ public class SettingsScreenGameTest implements FabricClientGameTest {
   }
 
   /**
-   * Clicks Jade's Lapis button with the real mouse: left raises the minimum (2 to 3), right lowers
-   * it again (3 to 2).
+   * Clicks Jade's Lapis slider with the real mouse: three quarters along sets 3, the left end sets
+   * 0 ("Any").
    */
-  private static void clickCorpseButtons(ClientGameTestContext context, RegistrationForm form) {
+  private static void clickLapisSlider(ClientGameTestContext context, RegistrationForm form) {
     context.runOnClient(
         client -> {
           ShaftList list = shaftList(client.gui.screen());
@@ -87,23 +94,35 @@ public class SettingsScreenGameTest implements FabricClientGameTest {
           list.setScrollAmount(jade.getY() - list.getY() - 30);
         });
     context.waitTicks(5);
+    clickAt(context, 0.75);
+    expectLapis(context, form, 3, "click at three quarters");
+    clickAt(context, 0.0);
+    expectLapis(context, form, 0, "click at the left end");
+    String label =
+        context.computeOnClient(
+            client ->
+                jadeRow(shaftList(client.gui.screen())).lapisSlider().getMessage().getString());
+    if (!label.equals("Any")) {
+      throw new AssertionError("Slider at 0 should say Any, got " + label);
+    }
+  }
+
+  /** Left-clicks Jade's slider at a position from 0.0 (left end) to 1.0 (right end). */
+  private static void clickAt(ClientGameTestContext context, double position) {
     double[] cursor =
         context.computeOnClient(
             client -> {
-              Button lapis = jadeRow(shaftList(client.gui.screen())).corpseButton(CorpseType.LAPIS);
+              AbstractSliderButton slider = jadeRow(shaftList(client.gui.screen())).lapisSlider();
               double scale = client.getWindow().getGuiScale();
+              // The handle is 8 wide; vanilla maps x - 4 over width - 8 to 0..1.
               return new double[] {
-                (lapis.getX() + lapis.getWidth() / 2.0) * scale,
-                (lapis.getY() + lapis.getHeight() / 2.0) * scale
+                (slider.getX() + 4 + position * (slider.getWidth() - 8)) * scale,
+                (slider.getY() + slider.getHeight() / 2.0) * scale
               };
             });
     context.getInput().setCursorPos(cursor[0], cursor[1]);
     context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
     context.waitTicks(2);
-    expectLapis(context, form, 3, "left click");
-    context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
-    context.waitTicks(2);
-    expectLapis(context, form, 2, "right click");
   }
 
   private static void expectLapis(
