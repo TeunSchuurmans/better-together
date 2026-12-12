@@ -277,21 +277,26 @@ class RegistrationFormTest {
   }
 
   @Test
-  void raisingAndLoweringWrapAround() {
-    RegistrationForm form = new RegistrationForm();
-    form.setWaiting("Jade", true);
-
-    for (int i = 0; i < 4; i++) {
-      form.raiseMinimum("Jade", CorpseType.LAPIS);
+  void sliderPositionsSnapToWholeMinimums() {
+    assertEquals(0, RegistrationForm.minimumAt(0.0));
+    assertEquals(0, RegistrationForm.minimumAt(0.12));
+    assertEquals(1, RegistrationForm.minimumAt(0.13));
+    assertEquals(2, RegistrationForm.minimumAt(0.5));
+    assertEquals(3, RegistrationForm.minimumAt(0.74));
+    assertEquals(4, RegistrationForm.minimumAt(1.0));
+    assertEquals(0, RegistrationForm.minimumAt(-3));
+    assertEquals(4, RegistrationForm.minimumAt(7));
+    for (int count = 0; count <= RegistrationForm.MAX_MINIMUM; count++) {
+      assertEquals(count, RegistrationForm.minimumAt(RegistrationForm.positionOf(count)));
     }
-    assertEquals(4, form.minimum("Jade", CorpseType.LAPIS));
-    form.raiseMinimum("Jade", CorpseType.LAPIS);
-    assertEquals(0, form.minimum("Jade", CorpseType.LAPIS), "past 4, back to 0");
+    assertEquals(1.0, RegistrationForm.positionOf(9));
+  }
 
-    form.lowerMinimum("Jade", CorpseType.LAPIS);
-    assertEquals(4, form.minimum("Jade", CorpseType.LAPIS), "below 0 goes to the highest allowed");
-    form.lowerMinimum("Jade", CorpseType.LAPIS);
-    assertEquals(3, form.minimum("Jade", CorpseType.LAPIS));
+  @Test
+  void sliderLabelSaysAnyForZero() {
+    assertEquals("Any", RegistrationForm.minimumLabel(0));
+    assertEquals("1 Lapis", RegistrationForm.minimumLabel(1));
+    assertEquals("4 Lapis", RegistrationForm.minimumLabel(4));
   }
 
   @Test

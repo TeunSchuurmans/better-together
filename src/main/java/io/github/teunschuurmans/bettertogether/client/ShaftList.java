@@ -1,34 +1,32 @@
 package io.github.teunschuurmans.bettertogether.client;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import io.github.teunschuurmans.bettertogether.core.api.RegistrationForm;
 import io.github.teunschuurmans.bettertogether.core.api.ShaftChoice;
 import io.github.teunschuurmans.bettertogether.core.api.ShaftColors;
 import io.github.teunschuurmans.bettertogether.core.api.ShaftIcon;
 import io.github.teunschuurmans.bettertogether.core.shaft.CorpseType;
-import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
 /**
  * The scrolling list of shafts: a header per section (crystal, gemstone, ore, misc), then one row
- * per shaft with an on/off button and, for gemstone and ore shafts, a button per corpse minimum.
+ * per shaft with an on/off button and, for gemstone shafts, a Lapis corpse minimum slider.
  */
 final class ShaftList extends ContainerObjectSelectionList<ShaftList.Row> {
   private static final int ROW_HEIGHT = 24;
   private static final int ROW_WIDTH = 340;
   private static final int TOGGLE_WIDTH = 64;
-  private static final int CORPSE_WIDTH = 22;
+  private static final int SLIDER_WIDTH = 64;
   private static final int ICON = 16;
   private static final int GOLD = 0xFFFFAA00;
 
@@ -51,23 +49,6 @@ final class ShaftList extends ContainerObjectSelectionList<ShaftList.Row> {
       }
       addEntry(new ShaftRow(form, choice));
     }
-  }
-
-  /**
-   * Clicks on a corpse button are handled here, before the list and the button see them: left
-   * raises the minimum, right lowers it. Vanilla lists and buttons only take left clicks, so a
-   * right click never reached the row.
-   */
-  @Override
-  public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-    if (isMouseOver(event.x(), event.y())) {
-      for (Row row : children()) {
-        if (row instanceof ShaftRow shaftRow && shaftRow.clickCorpse(event)) {
-          return true;
-        }
-      }
-    }
-    return super.mouseClicked(event, doubleClick);
   }
 
   @Override
@@ -117,15 +98,14 @@ final class ShaftList extends ContainerObjectSelectionList<ShaftList.Row> {
     }
   }
 
-  /** One shaft: its name, an on/off button, and corpse minimum buttons while it is on. */
+  /** One shaft: its name, an on/off button, and a Lapis minimum slider while it is on. */
   final class ShaftRow extends Row {
     private final RegistrationForm form;
     private final ShaftChoice choice;
     private final Button toggle;
-    private final List<CorpseType> corpses;
-    private final List<Button> corpseButtons = new ArrayList<>();
+    private final LapisSlider slider;
     private final ItemStack icon;
-    private final List<ItemStack> corpseIcons = new ArrayList<>();
+    private final ItemStack lapisIcon;
 
     ShaftRow(RegistrationForm form, ShaftChoice choice) {
       this.form = form;
@@ -147,28 +127,10 @@ final class ShaftList extends ContainerObjectSelectionList<ShaftList.Row> {
                               + " queues; turn one off to pick another. Each crystal, each"
                               + " gemstone or ore and Vanguard count as one.")))
               .build();
-      this.corpses = choice.takesMinimums() ? RegistrationForm.minimumCorpseTypes() : List.of();
+      this.slider = choice.takesMinimums() ? new LapisSlider(form, choice.family()) : null;
       this.icon = IconStacks.create(client, ShaftIcon.of(choice));
-      for (CorpseType corpse : corpses) {
-        corpseIcons.add(IconStacks.create(client, ShaftIcon.of(corpse)));
-        corpseButtons.add(
-            Button.builder(
-                    Component.empty(),
-                    b -> {
-                      form.raiseMinimum(choice.family(), corpse);
-                      refresh();
-                    })
-                .size(CORPSE_WIDTH, 20)
-                .tooltip(
-                    Tooltip.create(
-                        Component.literal(
-                            "Minimum "
-                                + corpse.displayName()
-                                + " corpses. Left-click to raise, right-click to lower. At most "
-                                + RegistrationForm.MAX_MINIMUM
-                                + ".")))
-                .build());
-      }
+      this.lapisIcon =
+          slider == null ? null : IconStacks.create(client, ShaftIcon.of(CorpseType.LAPIS));
       refresh();
     }
 
@@ -184,13 +146,9 @@ final class ShaftList extends ContainerObjectSelectionList<ShaftList.Row> {
               : waiting
                   ? Component.literal("Waiting").withStyle(ChatFormatting.GREEN)
                   : Component.literal("Off").withStyle(ChatFormatting.GRAY));
-      for (int i = 0; i < corpses.size(); i++) {
-        CorpseType corpse = corpses.get(i);
-        Button button = corpseButtons.get(i);
-        button.visible = waiting;
-        button.setMessage(
-            Component.literal(String.valueOf(form.minimum(choice.family(), corpse)))
-                .withColor(ShaftColors.of(corpse)));
+      if (slider != null) {
+        slider.visible = waiting;
+        slider.sync();
       }
     }
 
@@ -212,55 +170,20 @@ final class ShaftList extends ContainerObjectSelectionList<ShaftList.Row> {
       toggle.setX(right - TOGGLE_WIDTH);
       toggle.setY(y);
       toggle.extractRenderState(graphics, mouseX, mouseY, delta);
-      int x = toggle.getX() - 4;
-      for (int i = corpseButtons.size() - 1; i >= 0; i--) {
-        Button button = corpseButtons.get(i);
-        x -= CORPSE_WIDTH + 2;
-        button.setX(x);
-        button.setY(y);
-        button.extractRenderState(graphics, mouseX, mouseY, delta);
-        x -= ICON + 1;
-        ItemStack corpseIcon = corpseIcons.get(i);
-        if (button.visible && corpseIcon != null) {
-          graphics.fakeItem(corpseIcon, x, iconY);
+      if (slider != null) {
+        int x = toggle.getX() - 4 - SLIDER_WIDTH;
+        slider.setX(x);
+        slider.setY(y);
+        slider.extractRenderState(graphics, mouseX, mouseY, delta);
+        if (slider.visible && lapisIcon != null) {
+          graphics.fakeItem(lapisIcon, x - ICON - 3, iconY);
         }
-        x -= 3;
       }
     }
 
-    /**
-     * Raises (left button) or lowers (right button) the corpse minimum under the cursor. Returns
-     * false when the click is not on a visible corpse button of this row.
-     */
-    boolean clickCorpse(MouseButtonEvent event) {
-      int mouseButton = event.button();
-      if (mouseButton != InputConstants.MOUSE_BUTTON_LEFT
-          && mouseButton != InputConstants.MOUSE_BUTTON_RIGHT) {
-        return false;
-      }
-      if (event.y() < getY() || event.y() >= getY() + getHeight()) {
-        return false;
-      }
-      for (int i = 0; i < corpseButtons.size(); i++) {
-        Button button = corpseButtons.get(i);
-        if (button.visible && button.isMouseOver(event.x(), event.y())) {
-          if (mouseButton == InputConstants.MOUSE_BUTTON_RIGHT) {
-            form.lowerMinimum(choice.family(), corpses.get(i));
-          } else {
-            form.raiseMinimum(choice.family(), corpses.get(i));
-          }
-          button.playDownSound(client.getSoundManager());
-          refresh();
-          return true;
-        }
-      }
-      return false;
-    }
-
-    /** The corpse button for a corpse type, for game tests; null when the row has none. */
-    Button corpseButton(CorpseType corpse) {
-      int index = corpses.indexOf(corpse);
-      return index < 0 ? null : corpseButtons.get(index);
+    /** The Lapis minimum slider, for game tests; null when the row takes no minimums. */
+    AbstractSliderButton lapisSlider() {
+      return slider;
     }
 
     ShaftChoice choice() {
@@ -269,18 +192,61 @@ final class ShaftList extends ContainerObjectSelectionList<ShaftList.Row> {
 
     @Override
     public List<? extends GuiEventListener> children() {
-      List<GuiEventListener> children = new ArrayList<>();
-      children.add(toggle);
-      children.addAll(corpseButtons);
-      return children;
+      return slider == null ? List.of(toggle) : List.of(toggle, slider);
     }
 
     @Override
     public List<? extends NarratableEntry> narratables() {
-      List<NarratableEntry> narratables = new ArrayList<>();
-      narratables.add(toggle);
-      narratables.addAll(corpseButtons);
-      return narratables;
+      return slider == null ? List.of(toggle) : List.of(toggle, slider);
+    }
+  }
+
+  /**
+   * A 0 to 4 slider for a gemstone family's Lapis corpse minimum. It snaps to whole steps and
+   * writes every change straight into the form; Save and quit sends it.
+   */
+  private static final class LapisSlider extends AbstractSliderButton {
+    private final RegistrationForm form;
+    private final String family;
+
+    LapisSlider(RegistrationForm form, String family) {
+      super(
+          0,
+          0,
+          SLIDER_WIDTH,
+          20,
+          Component.empty(),
+          RegistrationForm.positionOf(form.minimum(family, CorpseType.LAPIS)));
+      this.form = form;
+      this.family = family;
+      setTooltip(
+          Tooltip.create(
+              Component.literal(
+                  "Minimum Lapis corpses in the shaft, 0 to "
+                      + RegistrationForm.MAX_MINIMUM
+                      + ". Any means every shaft of this type.")));
+      updateMessage();
+    }
+
+    /** Moves the handle to the form's value, for example after the shaft was turned off and on. */
+    void sync() {
+      value = RegistrationForm.positionOf(form.minimum(family, CorpseType.LAPIS));
+      updateMessage();
+    }
+
+    @Override
+    protected void updateMessage() {
+      setMessage(
+          Component.literal(RegistrationForm.minimumLabel(form.minimum(family, CorpseType.LAPIS)))
+              .withColor(ShaftColors.of(CorpseType.LAPIS)));
+    }
+
+    @Override
+    protected void applyValue() {
+      int minimum = RegistrationForm.minimumAt(value);
+      form.setMinimum(family, CorpseType.LAPIS, minimum);
+      // Snap the handle to the step, so it always sits where the number says.
+      value = RegistrationForm.positionOf(minimum);
     }
   }
 }

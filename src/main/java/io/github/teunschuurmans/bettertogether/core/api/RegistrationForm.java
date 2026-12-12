@@ -214,16 +214,22 @@ public final class RegistrationForm {
     }
   }
 
-  /** One more of this corpse type; past the highest allowed value it goes back to 0. */
-  public void raiseMinimum(String family, CorpseType corpse) {
-    int next = minimum(family, corpse) + 1;
-    setMinimum(family, corpse, next > maxMinimum(family, corpse) ? 0 : next);
+  /**
+   * The Lapis minimum at a slider position from 0.0 (left end) to 1.0 (right end), rounded to the
+   * nearest whole step: 0 to {@link #MAX_MINIMUM}.
+   */
+  public static int minimumAt(double position) {
+    return (int) Math.round(Math.clamp(position, 0.0, 1.0) * MAX_MINIMUM);
   }
 
-  /** One less of this corpse type; below 0 it goes to the highest allowed value. */
-  public void lowerMinimum(String family, CorpseType corpse) {
-    int next = minimum(family, corpse) - 1;
-    setMinimum(family, corpse, next < 0 ? maxMinimum(family, corpse) : next);
+  /** The slider position of a Lapis minimum, the inverse of {@link #minimumAt}. */
+  public static double positionOf(int minimum) {
+    return Math.clamp(minimum, 0, MAX_MINIMUM) / (double) MAX_MINIMUM;
+  }
+
+  /** The slider label: "Any" for 0, else for example "2 Lapis". */
+  public static String minimumLabel(int minimum) {
+    return minimum <= 0 ? "Any" : minimum + " " + CorpseType.LAPIS.displayName();
   }
 
   /** The highest value {@link #setMinimum} would accept for this corpse type right now. */

@@ -24,8 +24,7 @@ Better Together connects players who want a shaft with players who find one:
 - **Sign up for shafts.** `/bettertogether` (or the J key, changeable under Controls as "Open
   Better Together") opens a screen with two tabs. **Shafts** lists every shaft under Crystal,
   Gemstone, Ore and Misc (Vanguard and Littlefoot's Den); turn on the ones you want. Gemstone
-  shafts take a minimum number of Lapis corpses: left-click the corpse button to raise it and
-  right-click to lower it (at most 4, 0 means any). **Settings**
+  shafts take a minimum number of Lapis corpses, set with a slider from Any (0) to 4. **Settings**
   holds the queue HUD switch and the server URL. Save and quit sends your list to the Better
   Together server; Cancel forgets the changes.
   With [Mod Menu](https://modrinth.com/mod/modmenu) installed, clicking Better Together there opens
