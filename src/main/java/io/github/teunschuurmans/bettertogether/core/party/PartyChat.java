@@ -33,6 +33,10 @@ public final class PartyChat {
   private static final Pattern YOU_JOINED =
       Pattern.compile("^You have joined " + RANK + NAME + "'s? party!$");
 
+  /** {@code [VIP] Waiter joined the party.}, as the party leader sees it. */
+  private static final Pattern MEMBER_JOINED =
+      Pattern.compile("^" + RANK + NAME + " joined the party\\.$");
+
   /** A party invite the player saw: {@code inviter} invited {@code invitee}. */
   public record Invite(String inviter, String invitee) {}
 
@@ -55,6 +59,12 @@ public final class PartyChat {
   /** The leader of the party this player just joined. */
   public static Optional<String> joinedPartyOf(String message) {
     Matcher matcher = find(YOU_JOINED, message);
+    return matcher == null ? Optional.empty() : Optional.of(matcher.group(1));
+  }
+
+  /** The player who just joined this player's party, as Hypixel tells the leader. */
+  public static Optional<String> memberJoined(String message) {
+    Matcher matcher = find(MEMBER_JOINED, message);
     return matcher == null ? Optional.empty() : Optional.of(matcher.group(1));
   }
 

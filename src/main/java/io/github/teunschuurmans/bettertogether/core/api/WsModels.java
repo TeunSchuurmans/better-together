@@ -62,6 +62,13 @@ public final class WsModels {
     }
   }
 
+  /** The finder's mod read Hypixel's line that this waiter joined the player's party. */
+  public record MemberJoined(String type, String waiter) {
+    public MemberJoined(String waiter) {
+      this("member_joined", waiter);
+    }
+  }
+
   // Server to client.
 
   public record Welcome(String type, int protocolVersion, boolean paused) {}
