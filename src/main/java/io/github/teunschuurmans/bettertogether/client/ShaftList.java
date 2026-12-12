@@ -166,9 +166,7 @@ final class ShaftList extends ContainerObjectSelectionList<ShaftList.Row> {
                                 + corpse.displayName()
                                 + " corpses. Left-click to raise, right-click to lower. At most "
                                 + RegistrationForm.MAX_MINIMUM
-                                + " each and "
-                                + RegistrationForm.MAX_TOTAL_MINIMUM
-                                + " in total.")))
+                                + ".")))
                 .build());
       }
       refresh();

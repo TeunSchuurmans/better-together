@@ -13,17 +13,14 @@ import java.util.Set;
 
 /**
  * What the registration screen edits (US-07, US-08): Vanguard on or off, a set of crystal types,
- * and per gem/ore family whether the player waits for it and the corpse minimums. A family is one
- * gem or ore (Jade covers Jade 1 and Jade 2) and is sent as one request with all its shaft types.
- * Each family has exactly one entry, so the screen can never produce two requests for the same gem
- * or ore; to change the minimums the player edits that entry.
+ * and per gem/ore family whether the player waits for it and its Lapis corpse minimum. A family is
+ * one gem or ore (Jade covers Jade 1 and Jade 2) and is sent as one request with all its shaft
+ * types. Each family has exactly one entry, so the screen can never produce two requests for the
+ * same gem or ore; to change the minimums the player edits that entry.
  */
 public final class RegistrationForm {
-  /** Highest minimum per corpse type. */
+  /** Highest Lapis corpse minimum. */
   public static final int MAX_MINIMUM = 4;
-
-  /** Highest sum of all corpse minimums of one request. */
-  public static final int MAX_TOTAL_MINIMUM = 4;
 
   /** Littlefoot's Den has no corpse minimums. */
   private static final String LITTLEFOOTS_DEN = ShaftType.LITTLEFOOTS_DEN.family();
@@ -69,17 +66,11 @@ public final class RegistrationForm {
   }
 
   /**
-   * The corpse types a player can set a minimum for: every type except Vanguard, which is never
-   * asked for.
+   * The corpse types a player can set a minimum for: only Lapis (Teun 2026-12-12). Umber and
+   * Tungsten need a key; whether players want a keyed option is asked in the playtest.
    */
   public static List<CorpseType> minimumCorpseTypes() {
-    List<CorpseType> types = new ArrayList<>();
-    for (CorpseType corpse : CorpseType.values()) {
-      if (corpse != CorpseType.VANGUARD) {
-        types.add(corpse);
-      }
-    }
-    return types;
+    return List.of(CorpseType.LAPIS);
   }
 
   /** The ore families: Titanium, Umber and Tungsten. Every other gem/ore family is a gemstone. */
@@ -97,8 +88,8 @@ public final class RegistrationForm {
    * Fills a form from the server's list. Any gem/ore type turns on its whole family. When the
    * server holds different minimums for types of one family (saved before families existed), the
    * highest minimum per corpse type wins, so the player never gets a shaft below what they asked.
-   * Minimums the current rules do not allow (Vanguard, Littlefoot's Den, above the limits) are
-   * clamped by {@link #setMinimum}.
+   * Minimums the current rules do not allow (keyed or Vanguard corpses, Littlefoot's Den, above the
+   * limit) are dropped or clamped by {@link #setMinimum}.
    */
   public static RegistrationForm from(ApiModels.RegistrationList list) {
     RegistrationForm form = new RegistrationForm();
@@ -209,26 +200,18 @@ public final class RegistrationForm {
   }
 
   /**
-   * Sets a corpse minimum, clamped to 0..{@link #MAX_MINIMUM} and so that all minimums of the
-   * family add up to at most {@link #MAX_TOTAL_MINIMUM}. Has no effect unless the player waits for
-   * this family, for Vanguard corpses, or for Littlefoot's Den, so the screen can show controls for
-   * every family without registering them.
+   * Sets a corpse minimum, clamped to 0..{@link #MAX_MINIMUM}. Has no effect unless the player
+   * waits for this family, for any corpse type other than Lapis, or for ores and Littlefoot's Den,
+   * so the screen can show controls for every family without registering them.
    */
   public void setMinimum(String family, CorpseType corpse, int count) {
-    if (!takesMinimums(family) || corpse == CorpseType.VANGUARD) {
+    if (!takesMinimums(family) || !minimumCorpseTypes().contains(corpse)) {
       return;
     }
     Map<CorpseType, Integer> minimums = gemOre.get(family);
     if (minimums != null) {
-      int others = total(family) - minimum(family, corpse);
-      minimums.put(corpse, Math.clamp(count, 0, Math.min(MAX_MINIMUM, MAX_TOTAL_MINIMUM - others)));
+      minimums.put(corpse, Math.clamp(count, 0, MAX_MINIMUM));
     }
-  }
-
-  /** Sum of all corpse minimums of a family, 0 when the player does not wait for it. */
-  public int total(String family) {
-    Map<CorpseType, Integer> minimums = gemOre.get(family);
-    return minimums == null ? 0 : minimums.values().stream().mapToInt(Integer::intValue).sum();
   }
 
   /** One more of this corpse type; past the highest allowed value it goes back to 0. */
@@ -245,10 +228,10 @@ public final class RegistrationForm {
 
   /** The highest value {@link #setMinimum} would accept for this corpse type right now. */
   public int maxMinimum(String family, CorpseType corpse) {
-    if (!takesMinimums(family) || corpse == CorpseType.VANGUARD) {
+    if (!takesMinimums(family) || !minimumCorpseTypes().contains(corpse)) {
       return 0;
     }
-    return Math.min(MAX_MINIMUM, MAX_TOTAL_MINIMUM - (total(family) - minimum(family, corpse)));
+    return MAX_MINIMUM;
   }
 
   /**

@@ -83,14 +83,13 @@ class RegistrationFormTest {
                 new ApiModels.Registration(
                     ShaftCategory.GEMSTONE_ORE,
                     List.of(ShaftType.ONYX_1, ShaftType.ONYX_2),
-                    Map.of(CorpseType.LAPIS, 1, CorpseType.TUNGSTEN, 1))));
+                    Map.of(CorpseType.LAPIS, 2))));
 
     RegistrationForm form = RegistrationForm.from(server);
 
     assertTrue(form.vanguard());
     assertTrue(form.waiting("Onyx"));
-    assertEquals(1, form.minimum("Onyx", CorpseType.TUNGSTEN));
-    assertEquals(0, form.minimum("Onyx", CorpseType.UMBER));
+    assertEquals(2, form.minimum("Onyx", CorpseType.LAPIS));
     assertEquals(server, form.toList());
   }
 
@@ -112,7 +111,7 @@ class RegistrationFormTest {
 
     assertEquals(1, form.queueCount());
     assertEquals(2, form.minimum("Jade", CorpseType.LAPIS));
-    assertEquals(2, form.minimum("Jade", CorpseType.UMBER));
+    assertEquals(0, form.minimum("Jade", CorpseType.UMBER), "keyed minimums are dropped");
     ApiModels.Registration sent = form.toList().registrations().getFirst();
     assertEquals(List.of(ShaftType.JADE_1, ShaftType.JADE_2), sent.shaftTypes());
   }
@@ -195,21 +194,20 @@ class RegistrationFormTest {
   }
 
   @Test
-  void minimumsAddUpToAtMostFour() {
+  void onlyLapisTakesAMinimum() {
     RegistrationForm form = new RegistrationForm();
     form.setWaiting("Jade", true);
-    form.setMinimum("Jade", CorpseType.LAPIS, 3);
-    assertEquals(1, form.maxMinimum("Jade", CorpseType.UMBER));
+    form.setMinimum("Jade", CorpseType.LAPIS, 4);
     form.setMinimum("Jade", CorpseType.UMBER, 2);
-    assertEquals(1, form.minimum("Jade", CorpseType.UMBER));
-    assertEquals(4, form.total("Jade"));
     form.setMinimum("Jade", CorpseType.TUNGSTEN, 1);
-    assertEquals(0, form.minimum("Jade", CorpseType.TUNGSTEN));
 
-    form.setMinimum("Jade", CorpseType.LAPIS, 1);
-    form.setMinimum("Jade", CorpseType.TUNGSTEN, 4);
-    assertEquals(2, form.minimum("Jade", CorpseType.TUNGSTEN));
-    assertEquals(1, form.maxMinimum("Jade", CorpseType.LAPIS));
+    assertEquals(4, form.minimum("Jade", CorpseType.LAPIS));
+    assertEquals(0, form.minimum("Jade", CorpseType.UMBER));
+    assertEquals(0, form.minimum("Jade", CorpseType.TUNGSTEN));
+    assertEquals(4, form.maxMinimum("Jade", CorpseType.LAPIS));
+    assertEquals(0, form.maxMinimum("Jade", CorpseType.UMBER));
+    assertEquals(
+        Map.of(CorpseType.LAPIS, 4), form.toList().registrations().getFirst().minCorpses());
   }
 
   @Test
@@ -219,9 +217,7 @@ class RegistrationFormTest {
     form.setMinimum("Ruby", CorpseType.VANGUARD, 2);
     assertEquals(0, form.minimum("Ruby", CorpseType.VANGUARD));
     assertEquals(0, form.maxMinimum("Ruby", CorpseType.VANGUARD));
-    assertEquals(
-        List.of(CorpseType.LAPIS, CorpseType.UMBER, CorpseType.TUNGSTEN),
-        RegistrationForm.minimumCorpseTypes());
+    assertEquals(List.of(CorpseType.LAPIS), RegistrationForm.minimumCorpseTypes());
   }
 
   @Test
@@ -231,7 +227,7 @@ class RegistrationFormTest {
     form.setMinimum("Littlefoot's Den", CorpseType.LAPIS, 2);
     assertFalse(RegistrationForm.takesMinimums("Littlefoot's Den"));
     assertTrue(RegistrationForm.takesMinimums("Jade"));
-    assertEquals(0, form.total("Littlefoot's Den"));
+    assertEquals(0, form.minimum("Littlefoot's Den", CorpseType.LAPIS));
     assertEquals(
         List.of(ShaftType.LITTLEFOOTS_DEN), form.toList().registrations().getFirst().shaftTypes());
     assertEquals(null, form.toList().registrations().getFirst().minCorpses());
@@ -255,7 +251,7 @@ class RegistrationFormTest {
     assertEquals(0, form.minimum("Topaz", CorpseType.VANGUARD));
     assertEquals(4, form.minimum("Topaz", CorpseType.LAPIS));
     assertTrue(form.waiting("Littlefoot's Den"));
-    assertEquals(0, form.total("Littlefoot's Den"));
+    assertEquals(0, form.minimum("Littlefoot's Den", CorpseType.LAPIS));
   }
 
   @Test
@@ -265,7 +261,7 @@ class RegistrationFormTest {
       assertFalse(RegistrationForm.takesMinimums(ore), ore);
       form.setWaiting(ore, true);
       form.setMinimum(ore, CorpseType.LAPIS, 2);
-      assertEquals(0, form.total(ore), ore);
+      assertEquals(0, form.minimum(ore, CorpseType.LAPIS), ore);
     }
     // Old server data with an ore minimum is dropped, the registration stays.
     RegistrationForm loaded =
@@ -284,18 +280,18 @@ class RegistrationFormTest {
   void raisingAndLoweringWrapAround() {
     RegistrationForm form = new RegistrationForm();
     form.setWaiting("Jade", true);
-    form.setMinimum("Jade", CorpseType.UMBER, 2);
 
+    for (int i = 0; i < 4; i++) {
+      form.raiseMinimum("Jade", CorpseType.LAPIS);
+    }
+    assertEquals(4, form.minimum("Jade", CorpseType.LAPIS));
     form.raiseMinimum("Jade", CorpseType.LAPIS);
-    form.raiseMinimum("Jade", CorpseType.LAPIS);
-    assertEquals(2, form.minimum("Jade", CorpseType.LAPIS));
-    form.raiseMinimum("Jade", CorpseType.LAPIS);
-    assertEquals(0, form.minimum("Jade", CorpseType.LAPIS), "total of 4 reached, back to 0");
+    assertEquals(0, form.minimum("Jade", CorpseType.LAPIS), "past 4, back to 0");
 
     form.lowerMinimum("Jade", CorpseType.LAPIS);
-    assertEquals(2, form.minimum("Jade", CorpseType.LAPIS), "below 0 goes to the highest allowed");
+    assertEquals(4, form.minimum("Jade", CorpseType.LAPIS), "below 0 goes to the highest allowed");
     form.lowerMinimum("Jade", CorpseType.LAPIS);
-    assertEquals(1, form.minimum("Jade", CorpseType.LAPIS));
+    assertEquals(3, form.minimum("Jade", CorpseType.LAPIS));
   }
 
   @Test

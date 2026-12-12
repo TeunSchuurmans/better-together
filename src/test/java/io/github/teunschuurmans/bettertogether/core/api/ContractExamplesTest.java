@@ -69,7 +69,7 @@ class ContractExamplesTest {
     ApiModels.Registration gemOre = list.registrations().get(2);
     assertEquals(ShaftCategory.GEMSTONE_ORE, gemOre.category());
     assertEquals(ShaftType.ONYX_1, gemOre.shaftTypes().get(0));
-    assertEquals(1, gemOre.minCorpses().get(CorpseType.TUNGSTEN));
+    assertEquals(java.util.Map.of(CorpseType.LAPIS, 2), gemOre.minCorpses());
     for (ApiModels.Registration r : list.registrations()) {
       assertTrue(r.shaftTypes().stream().allMatch(t -> t != null && t.category() == r.category()));
     }

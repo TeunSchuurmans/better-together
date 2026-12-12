@@ -22,7 +22,6 @@ public class SettingsScreenGameTest implements FabricClientGameTest {
     form.setVanguard(true);
     form.setWaiting("Jade", true);
     form.setMinimum("Jade", CorpseType.LAPIS, 2);
-    form.setMinimum("Jade", CorpseType.TUNGSTEN, 1);
 
     context.runOnClient(
         client ->
@@ -41,6 +40,13 @@ public class SettingsScreenGameTest implements FabricClientGameTest {
           if (list.children().size() != expected) {
             throw new AssertionError(
                 "Expected " + expected + " rows, got " + list.children().size());
+          }
+          // Lapis-only minimums: gem rows show no Umber or Tungsten button.
+          ShaftList.ShaftRow jade = jadeRow(list);
+          if (jade.corpseButton(CorpseType.LAPIS) == null
+              || jade.corpseButton(CorpseType.UMBER) != null
+              || jade.corpseButton(CorpseType.TUNGSTEN) != null) {
+            throw new AssertionError("Jade should show only a Lapis corpse button");
           }
         });
     context.takeScreenshot("settings-screen-shafts");
