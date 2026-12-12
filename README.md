@@ -48,9 +48,9 @@ Better Together connects players who want a shaft with players who find one:
   `/bettertogether status` shows whether you're connected. If the server is down you see
   "Better Together offline" once and the game keeps working. The server address is built into the mod and
   can't be changed in the settings, so nobody can trick you into sending your login to a fake
-  server. There is no public server yet, so for now it is a local test server
-  (`http://localhost:8080`). Developers can point a test build elsewhere with the JVM option
-  `-Dbettertogether.serverUrl=<url>`.
+  server. The official server is `https://api.better-together-sb-mod.com`. Developers can point a
+  test build elsewhere, such as a local server, with the JVM option
+  `-Dbettertogether.serverUrl=http://localhost:8080`.
 
 ## Fair play
 

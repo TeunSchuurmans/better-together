@@ -41,6 +41,13 @@ class ServerAddressTest {
   }
 
   @Test
+  void theOfficialServerIsThePublicHttpsServer() {
+    assertEquals("https://api.better-together-sb-mod.com", ServerAddress.DEFAULT);
+    assertEquals(
+        "wss://api.better-together-sb-mod.com/v1/ws", QueueSocket.wsUrl(ServerAddress.DEFAULT));
+  }
+
+  @Test
   void usesTheOfficialServerWithoutTheProperty() {
     String old = System.clearProperty(ServerAddress.PROPERTY);
     try {
