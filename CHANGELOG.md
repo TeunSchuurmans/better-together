@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.1](https://github.com/TeunSchuurmans/better-together/compare/v0.6.0...v0.6.1) (2026-12-12)
+
+
+### Bug Fixes
+
+* **screen:** show 0 Lapis and a plain tooltip on the Lapis slider ([#88](https://github.com/TeunSchuurmans/better-together/issues/88)) ([da10bf2](https://github.com/TeunSchuurmans/better-together/commit/da10bf2925fe63aa10895218b8e8073496d82706))
+
 ## [0.6.0](https://github.com/TeunSchuurmans/better-together/compare/v0.5.1...v0.6.0) (2026-12-12)
 
 
