@@ -22,11 +22,12 @@ Better Together connects players who want a shaft with players who find one:
 - `/bettertogether dump` prints what the mod reads (scoreboard lines, detected shaft and corpses)
   to your own chat, so you can report a shaft it gets wrong. It sends nothing to Hypixel.
 - **Sign up for shafts.** `/bettertogether` (or the J key, changeable under Controls as "Open
-  Better Together") opens a screen with two tabs. **Shafts** lists every shaft under Crystal,
+  Better Together") opens a screen with three tabs. **Shafts** lists every shaft under Crystal,
   Gemstone, Ore and Misc (Vanguard and Littlefoot's Den); turn on the ones you want. Gemstone
   shafts take a minimum number of Lapis corpses, set with a slider from Any (0) to 4. **Settings**
-  holds the queue HUD switch and the server URL. Save and quit sends your list to the Better
-  Together server; Cancel forgets the changes.
+  holds the queue HUD switch and the connection status. **About** shows the mod's version, author
+  and license, with buttons to open the GitHub page or report a bug. Save and quit sends your list
+  to the Better Together server; Cancel forgets the changes.
   With [Mod Menu](https://modrinth.com/mod/modmenu) installed, clicking Better Together there opens
   the same screen.
 - **Queue HUD.** While you wait for shafts, a small panel on the left shows one block per shaft,
@@ -45,9 +46,11 @@ Better Together connects players who want a shaft with players who find one:
 - **Login.** When you join Hypixel, the mod logs you in to the Better Together server with
   Mojang's standard server check. `/bettertogether login` retries by hand and
   `/bettertogether status` shows whether you're connected. If the server is down you see
-  "Better Together offline" once and the game keeps working. There is no public server yet, so
-  `serverUrl` in `config/bettertogether.json` points at a local test server
-  (`http://localhost:8080`).
+  "Better Together offline" once and the game keeps working. The server address is built into the mod and
+  can't be changed in the settings, so nobody can trick you into sending your login to a fake
+  server. There is no public server yet, so for now it is a local test server
+  (`http://localhost:8080`). Developers can point a test build elsewhere with the JVM option
+  `-Dbettertogether.serverUrl=<url>`.
 
 ## Fair play
 

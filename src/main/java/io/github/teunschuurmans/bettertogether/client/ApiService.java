@@ -15,6 +15,7 @@ import io.github.teunschuurmans.bettertogether.core.api.OfferBook;
 import io.github.teunschuurmans.bettertogether.core.api.QueueHud;
 import io.github.teunschuurmans.bettertogether.core.api.QueueSocket;
 import io.github.teunschuurmans.bettertogether.core.api.RegistrationForm;
+import io.github.teunschuurmans.bettertogether.core.api.ServerAddress;
 import io.github.teunschuurmans.bettertogether.core.api.WsModels;
 import io.github.teunschuurmans.bettertogether.core.party.PartyChat;
 import io.github.teunschuurmans.bettertogether.core.party.WaiterBook;
@@ -43,8 +44,8 @@ final class ApiService {
 
   private final Minecraft client;
   private final ModConfig config;
-  private volatile BetterTogetherApi api;
-  private String serverUrl;
+  private final String serverUrl = ServerAddress.current();
+  private final BetterTogetherApi api;
 
   private final ConnectionStatus status = new ConnectionStatus();
   private volatile List<QueueHud.Waiting> waiting = List.of();
@@ -66,28 +67,24 @@ final class ApiService {
   ApiService(Minecraft client, ModConfig config) {
     this.client = client;
     this.config = config;
-    reconfigure(config);
+    this.api =
+        new BetterTogetherApi(
+            serverUrl, new JdkHttpTransport(), new MinecraftSessionJoiner(client));
+    this.socket = new QueueSocket(serverUrl, new JdkWsTransport(), new Tokens(), live);
+    if (ServerAddress.overridden()) {
+      LOGGER.warn("Using a custom Better Together server: {}", serverUrl);
+    }
   }
 
-  /** Points the client at the configured server; a new URL means a new login. */
-  synchronized void reconfigure(ModConfig config) {
-    if (config.serverUrl.equals(serverUrl)) {
-      return;
-    }
-    serverUrl = config.serverUrl;
-    api =
-        new BetterTogetherApi(
-            config.serverUrl, new JdkHttpTransport(), new MinecraftSessionJoiner(client));
-    closeSocket();
-    live.reset();
-    socket = new QueueSocket(config.serverUrl, new JdkWsTransport(), new Tokens(), live);
+  /** The server this client talks to; only differs from the official one in developer builds. */
+  String serverUrl() {
+    return serverUrl;
   }
 
   /**
    * Opens the Better Together screen with the player's registrations. When they can't be loaded,
-   * the screen still opens with the settings, so a wrong server URL can be fixed there. Closing it
-   * goes straight back to the game: the command is typed in the chat screen, which must not come
-   * back with the command still in it.
+   * the screen still opens with the settings. Closing it goes straight back to the game: the
+   * command is typed in the chat screen, which must not come back with the command still in it.
    */
   void openScreen() {
     load(null, null);

@@ -10,8 +10,8 @@ import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.screens.Screen;
 
 /**
- * Opens the Better Together screen (US-08) on both tabs and checks the shaft list: a header per
- * section and a row per shaft. Lives in the client package to reach the package-private screen.
+ * Opens the Better Together screen (US-08) on all three tabs and checks the shaft list: a header
+ * per section and a row per shaft. Lives in the client package to reach the package-private screen.
  * Save and quit is never pressed, so nothing is sent to a server.
  */
 @SuppressWarnings("UnstableApiUsage")
@@ -52,9 +52,31 @@ public class SettingsScreenGameTest implements FabricClientGameTest {
     context.takeScreenshot("settings-screen-shafts");
     clickLapisSlider(context, form);
 
-    context.runOnClient(client -> ((BetterTogetherScreen) client.gui.screen()).switchTab(true));
+    context.runOnClient(
+        client ->
+            ((BetterTogetherScreen) client.gui.screen())
+                .switchTab(BetterTogetherScreen.Tab.SETTINGS));
     context.waitTicks(5);
     context.takeScreenshot("settings-screen-settings");
+
+    context.runOnClient(
+        client ->
+            ((BetterTogetherScreen) client.gui.screen()).switchTab(BetterTogetherScreen.Tab.ABOUT));
+    context.waitTicks(5);
+    context.runOnClient(
+        client -> {
+          for (String label : new String[] {"GitHub", "Report a bug"}) {
+            boolean found =
+                client.gui.screen().children().stream()
+                    .filter(Button.class::isInstance)
+                    .map(Button.class::cast)
+                    .anyMatch(b -> b.getMessage().getString().equals(label));
+            if (!found) {
+              throw new AssertionError("About tab has no \"" + label + "\" button");
+            }
+          }
+        });
+    context.takeScreenshot("settings-screen-about");
     context.runOnClient(client -> client.gui.screen().onClose());
   }
 
