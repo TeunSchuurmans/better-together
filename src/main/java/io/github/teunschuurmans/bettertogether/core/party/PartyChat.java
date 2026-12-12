@@ -7,8 +7,8 @@ import java.util.regex.Pattern;
 
 /**
  * Reads Hypixel's party lines from chat the player already received; read-only, it never sends
- * anything. Rank prefixes such as {@code [MVP+]} are skipped. The formats are written from memory
- * and still need checking against lines captured in game.
+ * anything. Rank prefixes such as {@code [MVP+]} are skipped. The formats match lines captured in
+ * game (2026-12-12, see PartyChatTest).
  */
 public final class PartyChat {
   private static final String RANK = "(?:\\[[^\\]]+\\] )?";

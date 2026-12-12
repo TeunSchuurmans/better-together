@@ -21,8 +21,8 @@ import net.minecraft.server.level.ServerPlayer;
  * accept <name>}, invites that expire, and the chat lines both players see. Fake waiters (names
  * added with {@link #addFakePlayer}) can be made to accept from the test. Test-only.
  *
- * <p>The chat lines are written from memory of Hypixel and are NOT confirmed by in-game captures
- * yet; replace them with captured lines before M4 parses them.
+ * <p>The invite, invited-you and joined lines match Hypixel's captured lines (2026-12-12) without
+ * the rank prefixes, which the mod's parser skips anyway. The other lines are still from memory.
  */
 public final class MockParty {
   static final String SEPARATOR = "-----------------------------------------------------";
