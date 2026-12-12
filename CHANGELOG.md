@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.7.0](https://github.com/TeunSchuurmans/better-together/compare/v0.6.1...v0.7.0) (2026-12-12)
+
+
+### Features
+
+* **api:** show points in settings and add Use points per queue ([#92](https://github.com/TeunSchuurmans/better-together/issues/92)) ([18bb0d2](https://github.com/TeunSchuurmans/better-together/commit/18bb0d2399949150130e43ce41335958b358daef))
+* **party:** report when an invited waiter joins the finder's party ([#91](https://github.com/TeunSchuurmans/better-together/issues/91)) ([46c8c14](https://github.com/TeunSchuurmans/better-together/commit/46c8c1411d5b1c8408c2deb33d9a7f41bba8fc2e))
+
 ## [0.6.1](https://github.com/TeunSchuurmans/better-together/compare/v0.6.0...v0.6.1) (2026-12-12)
 
 
