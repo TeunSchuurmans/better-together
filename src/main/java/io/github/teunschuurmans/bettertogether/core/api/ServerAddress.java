@@ -10,11 +10,8 @@ import java.util.Locale;
  * build elsewhere with the JVM option {@code -Dbettertogether.serverUrl=<url>}.
  */
 public final class ServerAddress {
-  /**
-   * The official server. Until the public server exists (M5) this is a local {@code docker compose}
-   * stack.
-   */
-  public static final String DEFAULT = "http://localhost:8080";
+  /** The official server. */
+  public static final String DEFAULT = "https://api.better-together-sb-mod.com";
 
   /** JVM system property for the developer-only override. */
   public static final String PROPERTY = "bettertogether.serverUrl";
