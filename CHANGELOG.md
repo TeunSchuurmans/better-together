@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.6.0](https://github.com/TeunSchuurmans/better-together/compare/v0.5.1...v0.6.0) (2026-12-12)
+
+
+### Features
+
+* **api:** Lapis-only corpse minimums in the settings screen ([#86](https://github.com/TeunSchuurmans/better-together/issues/86)) ([89d209b](https://github.com/TeunSchuurmans/better-together/commit/89d209be57fade0bb447c3bf53cf7e0bb8421744))
+* **screen:** add an About tab with version, credits and links ([#83](https://github.com/TeunSchuurmans/better-together/issues/83)) ([699c7ae](https://github.com/TeunSchuurmans/better-together/commit/699c7ae61afa4c714bdf7d2c1dbe0e01df6ffb95))
+
+
+### Bug Fixes
+
+* **config:** remove the editable server URL ([#82](https://github.com/TeunSchuurmans/better-together/issues/82)) ([79aca50](https://github.com/TeunSchuurmans/better-together/commit/79aca50a96a0000eeee5552546bbb5100ebfbd16))
+
 ## [0.5.1](https://github.com/TeunSchuurmans/better-together/compare/v0.5.0...v0.5.1) (2026-12-09)
 
 
