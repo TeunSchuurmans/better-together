@@ -80,6 +80,15 @@ public record ShaftChoice(Section section, String name, ShaftType type, String f
     return type == ShaftType.VANGUARD ? form.vanguard() : form.crystal(type);
   }
 
+  /** Whether "Use points" is ticked for this shaft's queue. */
+  public boolean usesPoints(RegistrationForm form) {
+    return form.usesPoints(queueKey());
+  }
+
+  public void setUsesPoints(RegistrationForm form, boolean use) {
+    form.setUsesPoints(queueKey(), use);
+  }
+
   /** Turns waiting for this shaft on or off in the form. */
   public void setWaiting(RegistrationForm form, boolean waiting) {
     if (isGemOre()) {

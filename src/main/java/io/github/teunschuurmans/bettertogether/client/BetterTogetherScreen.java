@@ -5,6 +5,7 @@ import io.github.teunschuurmans.bettertogether.BetterTogetherClient;
 import io.github.teunschuurmans.bettertogether.core.api.ApiException;
 import io.github.teunschuurmans.bettertogether.core.api.ApiModels;
 import io.github.teunschuurmans.bettertogether.core.api.ConnectionText;
+import io.github.teunschuurmans.bettertogether.core.api.PointsText;
 import io.github.teunschuurmans.bettertogether.core.api.RegistrationForm;
 import io.github.teunschuurmans.bettertogether.core.api.ShaftChoice;
 import io.github.teunschuurmans.bettertogether.core.text.AboutText;
@@ -60,6 +61,7 @@ final class BetterTogetherScreen extends Screen {
   private final AboutText about = readAbout();
   private Tab tab;
   private List<String> descriptionLines = List.of();
+  private List<String> pointsLines = List.of();
   private boolean hudEnabled;
 
   private BetterTogetherScreen(
@@ -119,6 +121,7 @@ final class BetterTogetherScreen extends Screen {
   }
 
   private void initSettings() {
+    pointsLines = AboutText.wrap(PointsText.EXPLANATION, 310, font::width);
     int left = width / 2 - 155;
     addRenderableWidget(
         Button.builder(
@@ -230,11 +233,18 @@ final class BetterTogetherScreen extends Screen {
             LIST_TOP + 40,
             0xFF000000 | status.color());
       }
+      int y = LIST_TOP + 58;
+      graphics.text(font, PointsText.balance(api == null ? null : api.points()), left, y, YELLOW);
+      y += LINE_HEIGHT + 3;
+      for (String line : pointsLines) {
+        graphics.text(font, line, left, y, GREY);
+        y += LINE_HEIGHT;
+      }
       if (form == null) {
         centered(
             graphics,
             "Could not load your shafts. Try opening this screen again later.",
-            LIST_TOP + 62,
+            y + LINE_HEIGHT,
             YELLOW);
       }
     } else if (form == null) {

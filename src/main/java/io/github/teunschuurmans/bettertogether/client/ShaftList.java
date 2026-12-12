@@ -11,6 +11,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Checkbox;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.GuiEventListener;
@@ -24,7 +25,7 @@ import net.minecraft.world.item.ItemStack;
  */
 final class ShaftList extends ContainerObjectSelectionList<ShaftList.Row> {
   private static final int ROW_HEIGHT = 24;
-  private static final int ROW_WIDTH = 340;
+  private static final int ROW_WIDTH = 380;
   private static final int TOGGLE_WIDTH = 64;
   private static final int SLIDER_WIDTH = 64;
   private static final int ICON = 16;
@@ -104,6 +105,7 @@ final class ShaftList extends ContainerObjectSelectionList<ShaftList.Row> {
     private final ShaftChoice choice;
     private final Button toggle;
     private final LapisSlider slider;
+    private final Checkbox usePoints;
     private final ItemStack icon;
     private final ItemStack lapisIcon;
 
@@ -128,6 +130,16 @@ final class ShaftList extends ContainerObjectSelectionList<ShaftList.Row> {
                               + " gemstone or ore and Vanguard count as one.")))
               .build();
       this.slider = choice.takesMinimums() ? new LapisSlider(form, choice.family()) : null;
+      this.usePoints =
+          Checkbox.builder(Component.literal("Use points"), client.font)
+              .selected(choice.usesPoints(form))
+              .onValueChange((box, on) -> choice.setUsesPoints(form, on))
+              .tooltip(
+                  Tooltip.create(
+                      Component.literal(
+                          "Untick to save your points for another queue. This queue then uses"
+                              + " waiting time only.")))
+              .build();
       this.icon = IconStacks.create(client, ShaftIcon.of(choice));
       this.lapisIcon =
           slider == null ? null : IconStacks.create(client, ShaftIcon.of(CorpseType.LAPIS));
@@ -150,6 +162,7 @@ final class ShaftList extends ContainerObjectSelectionList<ShaftList.Row> {
         slider.visible = waiting;
         slider.sync();
       }
+      usePoints.visible = waiting;
     }
 
     @Override
@@ -179,6 +192,15 @@ final class ShaftList extends ContainerObjectSelectionList<ShaftList.Row> {
           graphics.fakeItem(lapisIcon, x - ICON - 3, iconY);
         }
       }
+      // One column for every row, left of where the Lapis icon and slider sit.
+      usePoints.setX(toggle.getX() - 4 - SLIDER_WIDTH - ICON - 7 - usePoints.getWidth());
+      usePoints.setY(getY() + (getHeight() - usePoints.getHeight()) / 2);
+      usePoints.extractRenderState(graphics, mouseX, mouseY, delta);
+    }
+
+    /** The "Use points" checkbox, for game tests. */
+    Checkbox usePointsBox() {
+      return usePoints;
     }
 
     /** The Lapis minimum slider, for game tests; null when the row takes no minimums. */
@@ -192,12 +214,12 @@ final class ShaftList extends ContainerObjectSelectionList<ShaftList.Row> {
 
     @Override
     public List<? extends GuiEventListener> children() {
-      return slider == null ? List.of(toggle) : List.of(toggle, slider);
+      return slider == null ? List.of(toggle, usePoints) : List.of(toggle, usePoints, slider);
     }
 
     @Override
     public List<? extends NarratableEntry> narratables() {
-      return slider == null ? List.of(toggle) : List.of(toggle, slider);
+      return slider == null ? List.of(toggle, usePoints) : List.of(toggle, usePoints, slider);
     }
   }
 

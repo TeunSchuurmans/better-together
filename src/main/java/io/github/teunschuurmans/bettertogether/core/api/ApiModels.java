@@ -41,8 +41,25 @@ public final class ApiModels {
    * One waiter request: a category, its shaft types and, for gem/ore only, minimum corpse counts. A
    * missing corpse type means "any".
    */
+  /**
+   * One request. {@code usePoints} is left out (null) when on, the server's default, and false when
+   * the player unticked "Use points" for these queues.
+   */
   public record Registration(
-      ShaftCategory category, List<ShaftType> shaftTypes, Map<CorpseType, Integer> minCorpses) {}
+      ShaftCategory category,
+      List<ShaftType> shaftTypes,
+      Map<CorpseType, Integer> minCorpses,
+      Boolean usePoints) {
+    public Registration(
+        ShaftCategory category, List<ShaftType> shaftTypes, Map<CorpseType, Integer> minCorpses) {
+      this(category, shaftTypes, minCorpses, null);
+    }
+
+    /** Whether points count in these queues; on unless the server says false. */
+    public boolean pointsOn() {
+      return !Boolean.FALSE.equals(usePoints);
+    }
+  }
 
   /** Body of {@code GET} and {@code PUT /v1/registrations}. */
   public record RegistrationList(List<Registration> registrations) {}

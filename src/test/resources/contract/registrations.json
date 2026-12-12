@@ -1,7 +1,7 @@
 {
   "registrations": [
     { "category": "VANGUARD", "shaftTypes": ["VANGUARD"] },
-    { "category": "CRYSTAL", "shaftTypes": ["RUBY_CRYSTAL"] },
+    { "category": "CRYSTAL", "shaftTypes": ["RUBY_CRYSTAL"], "usePoints": false },
     {
       "category": "GEMSTONE_ORE",
       "shaftTypes": ["ONYX_1", "ONYX_2"],

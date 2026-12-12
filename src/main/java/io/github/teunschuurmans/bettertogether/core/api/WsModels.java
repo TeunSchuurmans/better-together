@@ -64,12 +64,21 @@ public final class WsModels {
 
   // Server to client.
 
-  public record Welcome(String type, int protocolVersion, boolean paused) {}
+  /** {@code points} is the player's balance, null from a server without points. */
+  public record Welcome(String type, int protocolVersion, boolean paused, Integer points) {
+    public Welcome(String type, int protocolVersion, boolean paused) {
+      this(type, protocolVersion, paused, null);
+    }
+  }
 
   /** One queue as the HUD shows it. {@code position} is null while paused. */
   public record QueueEntry(String queue, Integer position, int size, String status) {}
 
-  public record Queues(String type, boolean paused, List<QueueEntry> queues) {}
+  public record Queues(String type, boolean paused, Integer points, List<QueueEntry> queues) {
+    public Queues(String type, boolean paused, List<QueueEntry> queues) {
+      this(type, paused, null, queues);
+    }
+  }
 
   public record OfferedWaiter(String name, boolean invited) {}
 
