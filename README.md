@@ -26,9 +26,9 @@ Better Together connects players who want a shaft with players who find one:
   Gemstone, Ore and Misc (Vanguard and Littlefoot's Den); turn on the ones you want. Gemstone
   shafts take a minimum number of Lapis, Umber and Tungsten corpses: left-click a corpse button to
   raise it and right-click to lower it (at most 4 each and 4 in total, 0 means any). **Settings**
-  holds the queue HUD switch and the server URL. **About** shows the mod's version, author and
-  license, with buttons to open the GitHub page or report a bug. Save and quit sends your list to the Better
-  Together server; Cancel forgets the changes.
+  holds the queue HUD switch and the connection status. **About** shows the mod's version, author
+  and license, with buttons to open the GitHub page or report a bug. Save and quit sends your list
+  to the Better Together server; Cancel forgets the changes.
   With [Mod Menu](https://modrinth.com/mod/modmenu) installed, clicking Better Together there opens
   the same screen.
 - **Queue HUD.** While you wait for shafts, a small panel on the left shows one block per shaft,
