@@ -1,6 +1,7 @@
 {
   "type": "queues",
   "paused": false,
+  "points": 4,
   "queues": [
     { "queue": "ONYX", "position": 3, "size": 7, "status": "WAITING" },
     { "queue": "VANGUARD", "position": 1, "size": 2, "status": "INVITE_PENDING" }

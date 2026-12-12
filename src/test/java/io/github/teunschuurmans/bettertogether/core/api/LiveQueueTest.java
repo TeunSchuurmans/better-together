@@ -189,4 +189,25 @@ class LiveQueueTest {
     live.onInvited(new WsModels.Invited("invited", "Finder", null, "2026-12-08T21:00:00Z"));
     assertEquals(1, invites.size());
   }
+
+  @Test
+  void keepsThePointsTheServerSendsAndTellsWhenSomeWereUsed() {
+    assertNull(live.points());
+    live.start();
+    assertTrue(live.beginConnect(true, true));
+    live.connected();
+    live.onWelcome(new WsModels.Welcome("welcome", 1, false, 5));
+    assertEquals(5, live.points());
+
+    live.onQueues(new WsModels.Queues("queues", false, 6, List.of()));
+    assertEquals(6, live.points());
+    assertTrue(told.isEmpty(), "earning a point is shown in settings, not chat");
+
+    live.onQueues(new WsModels.Queues("queues", false, 4, List.of()));
+    assertEquals(4, live.points());
+    assertEquals("You used 2 points to get ahead. 4 left.", told.getLast().plain());
+
+    live.onQueues(new WsModels.Queues("queues", false, List.of()));
+    assertEquals(4, live.points(), "a server without points changes nothing");
+  }
 }

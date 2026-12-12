@@ -230,6 +230,11 @@ final class ApiService {
     return live.paused();
   }
 
+  /** The player's points as the server last said, or null before it said. */
+  Integer points() {
+    return live.points();
+  }
+
   /** Whether the live queue is connected. */
   boolean live() {
     return live.live();

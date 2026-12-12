@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Checkbox;
 import net.minecraft.client.gui.screens.Screen;
 
 /**
@@ -52,6 +53,7 @@ public class SettingsScreenGameTest implements FabricClientGameTest {
         });
     context.takeScreenshot("settings-screen-shafts");
     clickLapisSlider(context, form);
+    clickUsePoints(context, form);
 
     context.runOnClient(
         client ->
@@ -104,6 +106,29 @@ public class SettingsScreenGameTest implements FabricClientGameTest {
                 jadeRow(shaftList(client.gui.screen())).lapisSlider().getMessage().getString());
     if (!label.equals("0 Lapis")) {
       throw new AssertionError("Slider at 0 should say 0 Lapis, got " + label);
+    }
+  }
+
+  /** Unticks Jade's "Use points" box with the real mouse: the form stops using points there. */
+  private static void clickUsePoints(ClientGameTestContext context, RegistrationForm form) {
+    double[] cursor =
+        context.computeOnClient(
+            client -> {
+              Checkbox box = jadeRow(shaftList(client.gui.screen())).usePointsBox();
+              if (!box.visible || !box.selected()) {
+                throw new AssertionError("Jade should show a ticked Use points box");
+              }
+              double scale = client.getWindow().getGuiScale();
+              return new double[] {
+                (box.getX() + 5) * scale, (box.getY() + box.getHeight() / 2.0) * scale
+              };
+            });
+    context.getInput().setCursorPos(cursor[0], cursor[1]);
+    context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+    context.waitTicks(2);
+    boolean uses = context.computeOnClient(client -> form.usesPoints("JADE"));
+    if (uses) {
+      throw new AssertionError("Unticking Use points should turn points off for Jade");
     }
   }
 

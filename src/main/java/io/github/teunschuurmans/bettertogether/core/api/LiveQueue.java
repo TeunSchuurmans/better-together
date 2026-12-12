@@ -48,6 +48,7 @@ public final class LiveQueue implements QueueSocket.Events {
   private volatile boolean welcomed;
   private volatile boolean paused;
   private volatile WsModels.Queues queues;
+  private volatile Integer points;
   private int failures;
   private long nextAttemptMs;
 
@@ -123,6 +124,11 @@ public final class LiveQueue implements QueueSocket.Events {
     return paused;
   }
 
+  /** The player's points as the server last said, or null before it said. */
+  public Integer points() {
+    return points;
+  }
+
   /** The queue HUD blocks for the player's registrations with the live places. */
   public List<QueueHud.Waiting> hud(ApiModels.RegistrationList registrations) {
     return QueueHud.from(registrations, queues, welcomed);
@@ -140,6 +146,7 @@ public final class LiveQueue implements QueueSocket.Events {
       nextAttemptMs = 0;
     }
     paused = welcome.paused();
+    points = welcome.points();
     welcomed = true;
     listener.welcomed();
     listener.changed();
@@ -159,6 +166,14 @@ public final class LiveQueue implements QueueSocket.Events {
   public void onQueues(WsModels.Queues update) {
     queues = update;
     paused = update.paused();
+    Integer before = points;
+    if (update.points() != null) {
+      points = update.points();
+      // Points only go down when the player spends them on a shaft they joined.
+      if (before != null && update.points() < before) {
+        listener.tell(PointsText.used(before - update.points(), update.points()));
+      }
+    }
     listener.changed();
   }
 

@@ -6,6 +6,7 @@ import io.github.teunschuurmans.bettertogether.core.shaft.ShaftType;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.EnumSet;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -28,6 +29,8 @@ public final class RegistrationForm {
   private boolean vanguard;
   private final Set<ShaftType> crystals = EnumSet.noneOf(ShaftType.class);
   private final Map<String, Map<CorpseType, Integer>> gemOre = new LinkedHashMap<>();
+  // Queue keys (VANGUARD, RUBY_CRYSTAL, JADE, ...) where the player unticked "Use points".
+  private final Set<String> pointsOff = new HashSet<>();
 
   /** Shaft types of one category, in enum order. */
   public static List<ShaftType> typesOf(ShaftCategory category) {
@@ -104,6 +107,9 @@ public final class RegistrationForm {
         if (type == null || type.category() != r.category()) {
           continue;
         }
+        if (!r.pointsOn()) {
+          form.pointsOff.add(type.queueKey());
+        }
         switch (r.category()) {
           case VANGUARD -> form.vanguard = true;
           case CRYSTAL -> form.crystals.add(type);
@@ -128,17 +134,30 @@ public final class RegistrationForm {
   }
 
   /**
-   * The list to send: one Vanguard request, one Crystal request with all chosen crystal types, and
-   * one request per chosen gem/ore family with all its shaft types and its non-zero minimums.
+   * The list to send: one Vanguard request, the chosen crystal types in one request (two when "Use
+   * points" differs between them), and one request per chosen gem/ore family with all its shaft
+   * types and its non-zero minimums. {@code usePoints} is only sent when off.
    */
   public ApiModels.RegistrationList toList() {
     List<ApiModels.Registration> result = new ArrayList<>();
     if (vanguard) {
       result.add(
-          new ApiModels.Registration(ShaftCategory.VANGUARD, List.of(ShaftType.VANGUARD), null));
+          new ApiModels.Registration(
+              ShaftCategory.VANGUARD,
+              List.of(ShaftType.VANGUARD),
+              null,
+              flag(ShaftType.VANGUARD.queueKey())));
     }
-    if (!crystals.isEmpty()) {
-      result.add(new ApiModels.Registration(ShaftCategory.CRYSTAL, List.copyOf(crystals), null));
+    List<ShaftType> withPoints = new ArrayList<>();
+    List<ShaftType> withoutPoints = new ArrayList<>();
+    for (ShaftType type : crystals) {
+      (usesPoints(type.queueKey()) ? withPoints : withoutPoints).add(type);
+    }
+    if (!withPoints.isEmpty()) {
+      result.add(new ApiModels.Registration(ShaftCategory.CRYSTAL, withPoints, null));
+    }
+    if (!withoutPoints.isEmpty()) {
+      result.add(new ApiModels.Registration(ShaftCategory.CRYSTAL, withoutPoints, null, false));
     }
     gemOre.forEach(
         (family, minimums) -> {
@@ -149,13 +168,33 @@ public final class RegistrationForm {
                   nonZero.put(corpse, count);
                 }
               });
+          List<ShaftType> types = typesOfFamily(family);
           result.add(
               new ApiModels.Registration(
                   ShaftCategory.GEMSTONE_ORE,
-                  typesOfFamily(family),
-                  nonZero.isEmpty() ? null : nonZero));
+                  types,
+                  nonZero.isEmpty() ? null : nonZero,
+                  flag(types.get(0).queueKey())));
         });
     return new ApiModels.RegistrationList(result);
+  }
+
+  /** Whether the player's points count in this queue, such as {@code JADE}; on by default. */
+  public boolean usesPoints(String queueKey) {
+    return !pointsOff.contains(queueKey);
+  }
+
+  /** Ticks or unticks "Use points" for one queue. Kept when the shaft is turned off and on. */
+  public void setUsesPoints(String queueKey, boolean use) {
+    if (use) {
+      pointsOff.remove(queueKey);
+    } else {
+      pointsOff.add(queueKey);
+    }
+  }
+
+  private Boolean flag(String queueKey) {
+    return usesPoints(queueKey) ? null : Boolean.FALSE;
   }
 
   public boolean vanguard() {

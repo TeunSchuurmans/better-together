@@ -310,4 +310,55 @@ class RegistrationFormTest {
     assertEquals(RegistrationForm.MAX_QUEUES, form.queueCount());
     assertFalse(form.canWaitInMore());
   }
+
+  @Test
+  void usePointsIsOnByDefaultAndOnlySentWhenOff() {
+    RegistrationForm form = new RegistrationForm();
+    form.setVanguard(true);
+    form.setWaiting("Jade", true);
+    form.setUsesPoints("JADE", false);
+
+    assertEquals(
+        "{\"registrations\":["
+            + "{\"category\":\"VANGUARD\",\"shaftTypes\":[\"VANGUARD\"]},"
+            + "{\"category\":\"GEMSTONE_ORE\",\"shaftTypes\":[\"JADE_1\",\"JADE_2\"],"
+            + "\"usePoints\":false}]}",
+        GSON.toJson(form.toList()));
+    assertTrue(form.usesPoints("VANGUARD"));
+  }
+
+  @Test
+  void crystalsSplitIntoTwoRequestsWhenUsePointsDiffers() {
+    RegistrationForm form = new RegistrationForm();
+    form.setCrystal(ShaftType.RUBY_CRYSTAL, true);
+    form.setCrystal(ShaftType.ONYX_CRYSTAL, true);
+    form.setUsesPoints(ShaftType.ONYX_CRYSTAL.queueKey(), false);
+
+    List<ApiModels.Registration> sent = form.toList().registrations();
+
+    assertEquals(2, sent.size());
+    assertEquals(List.of(ShaftType.RUBY_CRYSTAL), sent.get(0).shaftTypes());
+    assertTrue(sent.get(0).pointsOn());
+    assertEquals(List.of(ShaftType.ONYX_CRYSTAL), sent.get(1).shaftTypes());
+    assertFalse(sent.get(1).pointsOn());
+  }
+
+  @Test
+  void usePointsSurvivesARoundTripThroughTheServer() {
+    RegistrationForm form = new RegistrationForm();
+    form.setCrystal(ShaftType.RUBY_CRYSTAL, true);
+    form.setCrystal(ShaftType.ONYX_CRYSTAL, true);
+    form.setWaiting("Jade", true);
+    form.setUsesPoints("RUBY_CRYSTAL", false);
+    form.setUsesPoints("JADE", false);
+
+    RegistrationForm back =
+        RegistrationForm.from(
+            GSON.fromJson(GSON.toJson(form.toList()), ApiModels.RegistrationList.class));
+
+    assertFalse(back.usesPoints("RUBY_CRYSTAL"));
+    assertFalse(back.usesPoints("JADE"));
+    assertTrue(back.usesPoints("ONYX_CRYSTAL"));
+    assertEquals(GSON.toJson(form.toList()), GSON.toJson(back.toList()));
+  }
 }
