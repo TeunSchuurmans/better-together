@@ -48,4 +48,34 @@ class PartyChatTest {
     assertEquals(Optional.of("Bot"), PartyChat.joinedPartyOf("You have joined Bot's party!"));
     assertEquals(Optional.empty(), PartyChat.joinedPartyOf("Finder joined the party."));
   }
+
+  // Lines captured in game by Teun on 2026-12-08..12, with Hypixel's separator lines.
+  private static final String SEPARATOR = "-----------------------------------------------------";
+
+  @Test
+  void readsCapturedInviteConfirmation() {
+    String message =
+        SEPARATOR
+            + "\n[MVP+] Schuurtj3 invited [VIP] LefioNNN to the party! They have 60 seconds to"
+            + " accept.\n"
+            + SEPARATOR;
+    assertEquals(
+        Optional.of(new PartyChat.Invite("Schuurtj3", "LefioNNN")), PartyChat.invite(message));
+  }
+
+  @Test
+  void readsCapturedInviteFromSomeoneElse() {
+    String message =
+        SEPARATOR
+            + "\n[VIP] NotSam1rt7h has invited you to join their party!\n"
+            + "You have 60 seconds to accept. Click here to join!\n"
+            + SEPARATOR;
+    assertEquals(Optional.of("NotSam1rt7h"), PartyChat.invitedBy(message));
+  }
+
+  @Test
+  void readsCapturedJoin() {
+    String message = SEPARATOR + "\nYou have joined [VIP] NotSam1rt7h's party!\n" + SEPARATOR;
+    assertEquals(Optional.of("NotSam1rt7h"), PartyChat.joinedPartyOf(message));
+  }
 }
