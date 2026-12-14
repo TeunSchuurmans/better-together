@@ -1,100 +1,51 @@
 # Better Together
 
-A Fabric mod for Hypixel SkyBlock that helps you find Glacite Mineshaft partners.
+A Fabric mod for Hypixel SkyBlock that helps you find people for Glacite Mineshafts.
 
-> **Status: in development.** There is no release yet. This page describes what the mod is for and
-> how it will work.
+> The mod is in beta and I'm running a playtest. It's not on Modrinth yet; I plan to put it there later. For now you can download it from the [releases page](https://github.com/TeunSchuurmans/better-together/releases). Found a bug or have feedback? Open an [issue](https://github.com/TeunSchuurmans/better-together/issues) or email me at contact@better-together-sb-mod.com.
+
+I built this with a lot of help from AI. How exactly, and how I work on it now, is in [AI.md](AI.md).
 
 ## What it does
 
-Glacite Mineshafts come in different types, and the one you want is rarely the one you find.
-Better Together connects players who want a shaft with players who find one:
+- **Sign up for shafts.** Press `J` (or type `/bt`) to open the screen. Pick the shafts you want: crystal, gemstone, ore, Vanguard or Littlefoot's Den. For gemstone shafts you can set a minimum number of Lapis corpses. You can be in up to 3 queues at once.
+- **Queue HUD.** A small panel shows your place in each queue, inside and outside shafts. Move it and resize it with `/bt gui`, or turn it off with `/bt hud off`.
+- **Invites.** When you find a shaft someone is waiting for, you get a line in chat with an [Invite] button per player. You click it yourself; the mod never invites anyone on its own.
+- **Points.** You get a point for every player who joins your party through the mod. Points help you get invited faster yourself (1 point counts as 10 minutes of waiting). You can turn "Use points" off per queue.
+- **Pause.** `/bt pause` pauses all your queues, for example when you're doing something else. Your waiting time is kept.
+- **Something wrong?** `/bt dump` shows what the mod reads from the scoreboard and tab list, so you can report a shaft it gets wrong.
 
-1. You sign up for the mineshaft types you want.
-2. When another player with the mod finds one of those types, the mod suggests inviting up to three
-   signed-up players.
-3. Players who invite others earn priority to be invited themselves.
+## Safety and privacy
 
-## What works today
+I know a mod made with AI that talks to a server sounds risky, so here's exactly what it does:
 
-- **Shaft detection.** Inside a Glacite Mineshaft the mod reads the shaft type from the scoreboard
-  and the frozen corpses from the tab list's Frozen Corpses section; it sends nothing.
-- `/bettertogether dump` prints what the mod reads (scoreboard lines, detected shaft and corpses)
-  to your own chat, so you can report a shaft it gets wrong. It sends nothing to Hypixel.
-- **Sign up for shafts.** `/bettertogether` (or the J key, changeable under Controls as "Open
-  Better Together") opens a screen with three tabs. **Shafts** lists every shaft under Crystal,
-  Gemstone, Ore and Misc (Vanguard and Littlefoot's Den); turn on the ones you want. Gemstone
-  shafts take a minimum number of Lapis corpses, set with a slider from 0 to 4. **Settings**
-  holds the queue HUD switch and the connection status. **About** shows the mod's version, author
-  and license, with buttons to open the GitHub page or report a bug. Save and quit sends your list
-  to the Better Together server; Cancel forgets the changes.
-  With [Mod Menu](https://modrinth.com/mod/modmenu) installed, clicking Better Together there opens
-  the same screen.
-- **Queue HUD.** While you wait for shafts, a small panel on the left shows one block per shaft,
-  for example `Jade | 2l, 1t`, `Queue: -`, `Status: registered`, in and outside shafts. Turn it off
-  in the settings or with `/bt hud off` (`hud on` brings it back). The queue position and statuses
-  such as "invite pending" arrive with the queue (milestone M3).
-- **Move the HUD with the mouse.** `/bt gui` (or "Move HUD..." in the settings) opens the HUD
-  editor: drag the queue HUD where you want it and scroll on it to make it bigger or smaller. Reset
-  puts it back; Done or Escape saves. The HUD sticks to the nearest screen corner, so it stays in
-  place when you resize the window or change the GUI scale.
-- **Messages.** Better Together only writes to your chat when it matters: errors (not saved,
-  server offline, update required), back online, and the output of commands you type. Each line
-  starts with `[BetterTogether]` with a crossed-pickaxes icon inside the brackets. They are local: nothing is sent to
-  the server or to other players.
-- **Short command.** `/bt` works everywhere `/bettertogether` does, for example `/bt dump`.
-- **Login.** When you join Hypixel, the mod logs you in to the Better Together server with
-  Mojang's standard server check. `/bettertogether login` retries by hand and
-  `/bettertogether status` shows whether you're connected. If the server is down you see
-  "Better Together offline" once and the game keeps working. The server address is built into the mod and
-  can't be changed in the settings, so nobody can trick you into sending your login to a fake
-  server. The official server is `https://api.better-together-sb-mod.com`. Developers can point a
-  test build elsewhere, such as a local server, with the JVM option
-  `-Dbettertogether.serverUrl=http://localhost:8080`.
+- It never sends chat messages or commands for you. Every invite is a button you click.
+- Login works the same as joining any multiplayer server: Minecraft tells Mojang you're joining, and my server asks Mojang to confirm. Your session token only goes to Mojang. My server never sees it, and the mod never sees your password.
+- The mod only reads the commands you type to notice a `/p invite <name>`. Nothing else is kept or sent.
+- The server only stores your Minecraft name and UUID, when you logged in, your sign-ups, invite events, points and found shafts. No IP addresses long-term.
+- The server address is built into the mod, so nobody can trick you into using a fake one.
+- It's designed to follow Hypixel's rules on allowed modifications: no automation, no packet tricks. As with any mod, use it at your own risk.
 
-## Fair play
-
-- **You stay in control.** The mod never sends chat messages or commands for you. Invites are
-  shown as a suggestion you click yourself.
-- **Your account stays yours.** Login uses Mojang's standard server check, the same one every
-  multiplayer server uses: Minecraft's own login code tells Mojang you're joining, and the Better
-  Together server asks Mojang to confirm. Your session token only goes from Minecraft to Mojang;
-  the mod never stores, logs or sends it anywhere else, and never sees your Microsoft password.
-- **Minimal data.** Only your Minecraft UUID and name, your sign-ups and invite events are stored.
-- **No unfair advantage.** The mod follows Hypixel's rules on allowed modifications: no automation
-  and no packet tricks.
-
-## Credits
-
-- Item model IDs and head textures for the icons come from the
-  [NotEnoughUpdates item repository](https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO)
-  (MIT License, Copyright (c) 2020 Moulberry). The mod only stores these IDs: the pictures come
-  from Hypixel's own resource pack while you play there and from Mojang's skin server.
-
-## Requirements
-
-- Minecraft Java Edition 26.3
-- [Fabric Loader](https://fabricmc.net/use/) 0.20.1 or newer
-- [Fabric API](https://modrinth.com/mod/fabric-api)
-- Optional: [Mod Menu](https://modrinth.com/mod/modmenu) 21.0.0 or newer, to open the screen from
-  the mods list
-- Java 25 (bundled with the official Minecraft launcher)
+Found a security problem? Please read [SECURITY.md](SECURITY.md) instead of opening a public issue.
 
 ## Installing
 
-Once a release is out, download the `.jar` from the
-[releases page](https://github.com/TeunSchuurmans/better-together/releases) (or Modrinth) and put
-it in your `.minecraft/mods` folder together with Fabric API.
+1. Install [Fabric Loader](https://fabricmc.net/use/) 0.20.1 or newer for Minecraft 26.3, and [Fabric API](https://modrinth.com/mod/fabric-api).
+2. Download the latest `.jar` from the [releases page](https://github.com/TeunSchuurmans/better-together/releases).
+3. Put it in your `mods` folder.
+
+[Mod Menu](https://modrinth.com/mod/modmenu) is optional, to open the settings from the mods list.
 
 ## Building from source
 
-You need JDK 25.
+If you'd rather build it yourself, you need JDK 25:
 
-```sh
-./gradlew build          # compile, run tests and lint; the jar ends up in build/libs/
-./gradlew test           # tests only
-./gradlew spotlessApply  # fix formatting
-```
+    ./gradlew build    # the jar ends up in build/libs/
+
+## Credits
+
+- Item IDs and head textures for the icons come from the [NotEnoughUpdates item repository](https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO) (MIT, Copyright (c) 2020 Moulberry). The mod only stores the IDs; the images come from Hypixel's resource pack and Mojang's skin server.
+- The crossed-pickaxes icon in the chat messages was made with AI.
 
 ## License
 
