@@ -22,7 +22,7 @@ I'm pretty invested in the mining skill myself. So I had a pretty good idea of w
 I came up with the name myself. It's based on Better Together, one of the mining events in the Dwarven Mines. It fits, because the mod is about mining and helping each other.
 
 ## AI generated images/textures
-There is one AI generated texture in the mod (crossed_pickaxes.png), which is a 9x9 icon. The rest of the textures are pulled from the hypixel skyblock resource pack. Without that pack, the mod shows vanilla items, and heads come from Mojang
+There is one AI generated texture in the mod (crossed_pickaxes.png), which is a 9x9 icon. The rest of the textures are pulled from the hypixel skyblock resource pack. Without that pack, the mod shows vanilla items, and heads come from Mojang.
 
 ## AI generated code
 
@@ -36,7 +36,7 @@ From now on I write the code myself, because that gives me a better understandin
 
 ### How to check
 - Every commit up to `a23fe39` has a `Co-Authored-By: Claude` line, and those PRs say "Generated with Claude Code" in their description.
-- The first commit I wrote myself is `d786e81`.
+- The first change I wrote myself is PR #98 (this file).
 - From now on, every PR says whether AI was used: not at all, for review only, or for code.
 
 ## Mod backend transparency
