@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.1](https://github.com/TeunSchuurmans/better-together/compare/v0.7.0...v0.7.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* **api:** point the mod at the public server ([#94](https://github.com/TeunSchuurmans/better-together/issues/94)) ([a23fe39](https://github.com/TeunSchuurmans/better-together/commit/a23fe39616dcf59cb0233e3c3c8f8e87a845733f))
+
 ## [0.7.0](https://github.com/TeunSchuurmans/better-together/compare/v0.6.1...v0.7.0) (2026-12-12)
 
 
