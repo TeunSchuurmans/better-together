@@ -28,7 +28,7 @@ Only test with your own accounts. Don't try a problem out on other players, and 
 - Your Minecraft session token only goes to Mojang, through Minecraft's own login code. The Better Together server never receives it.
 - The server address is fixed in the code, so nobody can trick you into using a fake server.
 - All connections use HTTPS, without redirects.
-- The jar contains only the mod: no bundled libraries and no test code (checked in CI).
+- The jar contains only the mod: no bundled libraries, and no test code (CI checks this).
 - Releases are built by GitHub Actions from the public source code.
 - The server only stores a hash of login tokens, has rate limits, and keeps no IP addresses long-term.
 

@@ -22,7 +22,7 @@ I know a mod made with AI that talks to a server sounds risky, so here's exactly
 - It never sends chat messages or commands for you. Every invite is a button you click.
 - Login works the same as joining any multiplayer server: Minecraft tells Mojang you're joining, and my server asks Mojang to confirm. Your session token only goes to Mojang. My server never sees it, and the mod never sees your password.
 - The mod only reads the commands you type to notice a `/p invite <name>`. Nothing else is kept or sent.
-- The server only stores your Minecraft name and UUID, your sign-ups, invite events and points. No IP addresses long-term.
+- The server only stores your Minecraft name and UUID, when you logged in, your sign-ups, invite events, points and found shafts. No IP addresses long-term.
 - The server address is built into the mod, so nobody can trick you into using a fake one.
 - It's designed to follow Hypixel's rules on allowed modifications: no automation, no packet tricks. As with any mod, use it at your own risk.
 
