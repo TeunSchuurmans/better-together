@@ -12,6 +12,10 @@
 
 <!-- Tests added or changed, and what you ran. Say so if something could not be tested. -->
 
+## AI use
+
+<!-- None / review only / code. If AI wrote code, say which part. -->
+
 ## Follow-ups
 
 <!-- Open questions, skipped steps, next PRs. Write "None" if there are none. -->
