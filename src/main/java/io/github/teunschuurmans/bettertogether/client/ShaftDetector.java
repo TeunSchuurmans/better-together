@@ -23,6 +23,9 @@ final class ShaftDetector {
   /** Ticks between reads: 5 ticks is four reads a second. */
   private static final int READ_INTERVAL_TICKS = 5;
 
+  /** Reads in a shaft without a server id before warning: 20 reads is five seconds. */
+  private static final int NO_SERVER_READS_BEFORE_WARNING = 20;
+
   /** Gets every read, for the live queue's sighting reports. */
   interface Reader {
     void read(Optional<ShaftType> current, Optional<String> server, List<Corpse> corpses);
@@ -32,6 +35,7 @@ final class ShaftDetector {
   private final Reader reader;
   private List<Corpse> corpses = List.of();
   private int ticks;
+  private int noServerReads;
 
   ShaftDetector(Reader reader) {
     this.reader = reader;
@@ -66,6 +70,15 @@ final class ShaftDetector {
         tracker.current().isPresent()
             ? TabListCorpseParser.parse(TabListReader.read(client))
             : List.of();
-    reader.read(tracker.current(), ScoreboardShaftParser.findServer(sidebar), corpses);
+    Optional<String> server = ScoreboardShaftParser.findServer(sidebar);
+    if (tracker.current().isPresent() && server.isEmpty()) {
+      // Without the server id the shaft can't be reported; say so once instead of failing quietly.
+      if (++noServerReads == NO_SERVER_READS_BEFORE_WARNING) {
+        LOGGER.warn("Can't read the Hypixel server id from the sidebar; please report /bt dump");
+      }
+    } else {
+      noServerReads = 0;
+    }
+    reader.read(tracker.current(), server, corpses);
   }
 }

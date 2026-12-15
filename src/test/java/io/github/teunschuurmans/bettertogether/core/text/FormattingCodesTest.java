@@ -33,6 +33,25 @@ class FormattingCodesTest {
     assertEquals("end§", FormattingCodes.strip("end§"));
   }
 
+  @ParameterizedTest(name = "[{index}] \"{0}\" -> \"{1}\"")
+  @CsvSource(
+      delimiter = '|',
+      value = {
+        "12/15/26 m10§u2DE AQUA_2 | 12/15/26 m102DE AQUA_2",
+        "§6§lTOPAZ §r§7Shaft | TOPAZ Shaft",
+        "www.hypixel.ne§gt | www.hypixel.net",
+        "a§ b§z | ab",
+        "end§ | end",
+      })
+  void stripAllRemovesEveryCodeLikeTheGameDoes(String input, String expected) {
+    assertEquals(expected, FormattingCodes.stripAll(input));
+  }
+
+  @Test
+  void stripAllRejectsNull() {
+    assertThrows(NullPointerException.class, () -> FormattingCodes.stripAll(null));
+  }
+
   @Test
   void returnsEmptyForEmpty() {
     assertEquals("", FormattingCodes.strip(""));
