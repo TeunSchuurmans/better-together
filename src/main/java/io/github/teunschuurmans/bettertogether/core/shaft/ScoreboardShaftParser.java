@@ -25,12 +25,12 @@ public final class ScoreboardShaftParser {
 
   /**
    * Returns the raw shaft code from the first sidebar line that carries one, such as {@code
-   * ONYX_1}. Formatting codes and surrounding whitespace are ignored.
+   * ONYX_1}. Formatting codes, valid or not, and surrounding whitespace are ignored.
    */
   public static Optional<String> findCode(List<String> sidebarLines) {
     Objects.requireNonNull(sidebarLines, "sidebarLines");
     for (String line : sidebarLines) {
-      Matcher matcher = SERVER_LINE.matcher(FormattingCodes.strip(line).strip());
+      Matcher matcher = SERVER_LINE.matcher(FormattingCodes.stripAll(line).strip());
       if (matcher.matches()) {
         return Optional.of(matcher.group(2));
       }
@@ -45,7 +45,7 @@ public final class ScoreboardShaftParser {
   public static Optional<String> findServer(List<String> sidebarLines) {
     Objects.requireNonNull(sidebarLines, "sidebarLines");
     for (String line : sidebarLines) {
-      Matcher matcher = SERVER_LINE.matcher(FormattingCodes.strip(line).strip());
+      Matcher matcher = SERVER_LINE.matcher(FormattingCodes.stripAll(line).strip());
       if (matcher.matches()) {
         String server = matcher.group(1);
         return SERVER_ID.matcher(server).matches() ? Optional.of(server) : Optional.empty();

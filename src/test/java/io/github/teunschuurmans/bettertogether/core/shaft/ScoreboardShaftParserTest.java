@@ -37,6 +37,22 @@ class ScoreboardShaftParserTest {
   }
 
   @Test
+  void readsCodeAndServerWhenHypixelSplitsTheServerIdWithAnUnknownCode() throws IOException {
+    // Captured with /bt dump on 2026-12-15: "§u" sits inside the server id. Before this was
+    // handled, the mod found the shaft but never reported it.
+    List<String> sidebar = fixture("aquamarine-2.txt");
+    assertEquals(Optional.of("AQUA_2"), ScoreboardShaftParser.findCode(sidebar));
+    assertEquals(Optional.of("m102DE"), ScoreboardShaftParser.findServer(sidebar));
+  }
+
+  @Test
+  void ignoresUnknownCodesInsideTheShaftCode() {
+    List<String> sidebar = List.of("12/15/26 m102DE AQ§uUA_2§z");
+    assertEquals(Optional.of("AQUA_2"), ScoreboardShaftParser.findCode(sidebar));
+    assertEquals(Optional.of("m102DE"), ScoreboardShaftParser.findServer(sidebar));
+  }
+
+  @Test
   void ignoresFormattingCodes() {
     assertEquals(
         Optional.of("JASP_C"),
