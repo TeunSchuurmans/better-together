@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.2](https://github.com/TeunSchuurmans/better-together/compare/v0.7.1...v0.7.2) (2026-12-15)
+
+
+### Bug Fixes
+
+* **detection:** report shafts when Hypixel splits the server id with an odd code ([#100](https://github.com/TeunSchuurmans/better-together/issues/100)) ([9fd8ea9](https://github.com/TeunSchuurmans/better-together/commit/9fd8ea9fa1b7e7b120b0fde9f68b9c068561d613))
+
 ## [0.7.1](https://github.com/TeunSchuurmans/better-together/compare/v0.7.0...v0.7.1) (2026-12-14)
 
 
